@@ -752,11 +752,24 @@ a { text-decoration: none; color: inherit; }
     .dash-grid .panel:not(.panel-lg) { grid-column: 1 / -1; }
 }
 
-@media (max-width: 576px) {
-    .stat-grid { grid-template-columns: 1fr; }
-    .project-row { grid-template-columns: 1fr; gap: 8px; }
-    .project-progress { width: 100%; }
-    .app-header { padding: 0 16px; }
-    .header-title p { display: none; }
-    .quick-grid { grid-template-columns: 1fr 1fr; }
+.back-link:hover {
+    color: #1d4ed8;
+}
+
+/* Logout button */
+.sidebar-bottom form {
+    margin: 0;
+    width: 100%;
+}
+
+.sidebar-bottom form .sidebar-link {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    background: transparent;
+    border: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
 }

@@ -18,13 +18,66 @@
     <!-- Theme -->
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 
-    @stack('styles')
-</head>
-<body class="app-body">
+                    <a href="{{ route('client.index') }}" class="sidebar-link">
+                        <i class="bi bi-person-lines-fill"></i>
+                        <span>Client Management</span>
+                    </a>
 
-    <div class="app-shell">
+                </div>
 
-        @include('layouts.sidebar')
+                <!-- CUSTOMER BILLING -->
+                <a href="{{ route('customer-billing.index') }}" class="sidebar-link">
+                    <i class="bi bi-receipt"></i>
+                    <span>Customer Billing</span>
+                </a>
+
+                <a href="#" class="sidebar-link">
+                    <i class="bi bi-cart-fill"></i>
+                    <span>Purchase Management</span>
+                    <i class="bi bi-chevron-down menu-arrow"></i>
+                </a>
+
+                <a href="#" class="sidebar-link">
+                    <i class="bi bi-box-seam-fill"></i>
+                    <span>Inventory & Stock Transfer</span>
+                    <i class="bi bi-chevron-down menu-arrow"></i>
+                </a>
+
+                <a href="#" class="sidebar-link">
+                    <i class="bi bi-building"></i>
+                    <span>Project Management</span>
+                    <i class="bi bi-chevron-down menu-arrow"></i>
+                </a>
+
+                <a href="#" class="sidebar-link">
+                    <i class="bi bi-currency-rupee"></i>
+                    <span>Expenses & Accounts</span>
+                    <i class="bi bi-chevron-down menu-arrow"></i>
+                </a>
+
+                <a href="#" class="sidebar-link">
+                    <i class="bi bi-file-earmark-bar-graph-fill"></i>
+                    <span>Reports</span>
+                    <i class="bi bi-chevron-right menu-arrow"></i>
+                </a>
+
+            </nav>
+
+            <!-- Bottom Navigation -->
+            <div class="sidebar-bottom">
+
+                <a href="#" class="sidebar-link">
+                    <i class="bi bi-gear-fill"></i>
+                    <span>Settings</span>
+                </a>
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+
+                    <button type="submit" class="sidebar-link">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Logout</span>
+                    </button>
+                </form>
 
         <div class="app-main">
 
@@ -46,4 +99,6 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     @stack('scripts')
 </body>
+
+
 </html>

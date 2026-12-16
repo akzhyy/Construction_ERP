@@ -150,24 +150,56 @@
                             <i class="bi bi-pencil-square"></i> Edit
                         </a>
 
-                        <form action="{{ route('client.destroy', $client->id) }}"
-                            method="POST" style="display: inline;">
+                        <button type="button" class="btn btn-sm btn-danger"
+                            data-bs-toggle="modal"
+                            data-bs-target="#deleteClient{{ $client->id }}">
+                            <i class="bi bi-trash"></i> Delete
+                        </button>
 
-                            @csrf
-                            @method('DELETE')
+                        <!-- Delete Confirmation Modal -->
+                        <div class="modal fade" id="deleteClient{{ $client->id }}" tabindex="-1">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
 
-                            <button type="submit" class="btn btn-sm btn-danger"
-                                onclick="return confirm('Are you sure you want to delete this client?')">
-                                <i class="bi bi-trash"></i> Delete
-                            </button>
-                        </form>
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Confirm Deletion</h5>
+                                        <button type="button" class="btn-close"
+                                            data-bs-dismiss="modal"></button>
+                                    </div>
+
+                                    <div class="modal-body">
+                                        Are you sure you want to delete
+                                        <strong>{{ $client->name }}</strong>?
+                                        This action cannot be undone.
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary"
+                                            data-bs-dismiss="modal">
+                                            Cancel
+                                        </button>
+
+                                        <form action="{{ route('client.destroy', $client->id) }}"
+                                            method="POST">
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit" class="btn btn-danger">
+                                                Yes, Delete
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
                     </td>
                 </tr>
 
                 @empty
 
                 <tr>
-                    <td colspan="6" class="text-center">
+                    <td colspan="7" class="text-center">
                         No Clients Found.
                     </td>
                 </tr>
@@ -175,6 +207,19 @@
             </tbody>
         </table>
 
+        <div class="d-flex justify-content-between align-items-center mt-3">
+
+            <div class="text-muted small">
+                Showing {{ $clients->firstItem() ?? 0 }}
+                to {{ $clients->lastItem() ?? 0 }}
+                of {{ $clients->total() }} customers
+            </div>
+
+            <div>
+                {{ $clients->withQueryString()->links('pagination::bootstrap-5') }}
+            </div>
+
+        </div>
     </div>
 
 

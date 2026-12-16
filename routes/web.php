@@ -16,62 +16,33 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
-/*
-|--------------------------------------------------------------------------
-| Authentication Routes (Guest only)
-|--------------------------------------------------------------------------
-*/
-Route::middleware('guest')->group(function () {
+Route::get('/login', function () {
+    return view('auth.login');
+})->name('login')->middleware('guest');
 
-    Route::get('/login', function () {
-        return view('auth.login');
-    })->name('login');
+Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
 
-    Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
 
-});
+//  Protected Dashboard
+Route::get('/dashboard', function () {
+    return view('dashboard');
+})->name('dashboard')->middleware('auth');
 
-/*
-|--------------------------------------------------------------------------
-| Logout
-|--------------------------------------------------------------------------
-| Used by the "Logout" link in the sidebar/header dropdown.
-| Adjust the implementation to match your LoginController if you have a
-| dedicated logout() method.
-*/
-Route::post('/logout', function () {
-    Auth::logout();
-    request()->session()->invalidate();
-    request()->session()->regenerateToken();
-    return redirect()->route('login');
-})->name('logout')->middleware('auth');
-
-/*
-|--------------------------------------------------------------------------
-| Authenticated Application Routes
-|--------------------------------------------------------------------------
-*/
+// Protected Client Management routes
 Route::middleware('auth')->group(function () {
 
-    // Dashboard
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/clients', [ClientController::class, 'index'])->name('client.index');
+    Route::get('/clients/create', [ClientController::class, 'create'])->name('client.create');
+    Route::post('clients', [ClientController::class, 'store'])->name('client.store');
+    Route::get('/clients/{id}/edit', [ClientController::class, 'edit'])->name('client.edit');
+    Route::put('clients/{id}', [ClientController::class, 'update'])->name('client.update');
+    Route::delete('/clients/{id}', [ClientController::class, 'destroy'])->name('client.destroy');
 
-    /*
-    |----------------------------------------------------------------------
-    | Client Management (Master Management)
-    |----------------------------------------------------------------------
-    */
-    Route::prefix('clients')->name('client.')->group(function () {
+    // Protected Customer - Billing routes
 
-        Route::get('/',              [ClientController::class, 'index'])  ->name('index');
-        Route::get('/create',        [ClientController::class, 'create']) ->name('create');
-        Route::post('/',             [ClientController::class, 'store'])  ->name('store');
-        Route::get('/{id}/edit',     [ClientController::class, 'edit'])   ->name('edit');
-        Route::put('/{id}',          [ClientController::class, 'update']) ->name('update');
-        Route::delete('/{id}',       [ClientController::class, 'destroy'])->name('destroy');
+    Route::get('/customer-billing', function () {
+        return view('customer-billing.index');
+    })->name('customer-billing.index');
 
-    });
-
+    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 });
