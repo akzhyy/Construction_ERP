@@ -535,3 +535,21 @@ body {
 .back-link:hover {
     color: #1d4ed8;
 }
+
+/* Logout button */
+.sidebar-bottom form {
+    margin: 0;
+    width: 100%;
+}
+
+.sidebar-bottom form .sidebar-link {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    background: transparent;
+    border: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}

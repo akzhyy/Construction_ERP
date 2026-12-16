@@ -49,7 +49,7 @@
                            name="email"
                            id="email"
                            class="form-control"
-                           placeholder="Enter your email">
+                           placeholder="Enter your email" value="{{ old('email') }}">
                 </div>
 
                 <div class="mb-3">

@@ -60,6 +60,12 @@
 
                 </div>
 
+                <!-- CUSTOMER BILLING -->
+                <a href="{{ route('customer-billing.index') }}" class="sidebar-link">
+                    <i class="bi bi-receipt"></i>
+                    <span>Customer Billing</span>
+                </a>
+
                 <a href="#" class="sidebar-link">
                     <i class="bi bi-cart-fill"></i>
                     <span>Purchase Management</span>
@@ -99,11 +105,14 @@
                     <i class="bi bi-gear-fill"></i>
                     <span>Settings</span>
                 </a>
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
 
-                <a href="#" class="sidebar-link">
-                    <i class="bi bi-box-arrow-right"></i>
-                    <span>Logout</span>
-                </a>
+                    <button type="submit" class="sidebar-link">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Logout</span>
+                    </button>
+                </form>
 
             </div>
 

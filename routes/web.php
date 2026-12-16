@@ -8,19 +8,33 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
-Route::get('/login', function(){
+Route::get('/login', function () {
     return view('auth.login');
-})->name('login');
-
-Route::get('/dashboard', function() {
-    return view('dashboard');
-})->name('dashboard')->middleware('auth');
+})->name('login')->middleware('guest');
 
 Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
 
-Route::get('/clients', [ClientController::class, 'index'])->name('client.index');
-Route::get('/clients/create', [ClientController::class, 'create'])->name('client.create');
-Route::post('clients', [ClientController::class, 'store'])->name('client.store');
-Route::get('/clients/{id}/edit', [ClientController::class, 'edit'])->name('client.edit');
-Route::put('clients/{id}', [ClientController::class, 'update'])->name('client.update');
-Route::delete('/clients/{id}', [ClientController::class, 'destroy'])->name('client.destroy');
+
+//  Protected Dashboard
+Route::get('/dashboard', function () {
+    return view('dashboard');
+})->name('dashboard')->middleware('auth');
+
+// Protected Client Management routes
+Route::middleware('auth')->group(function () {
+
+    Route::get('/clients', [ClientController::class, 'index'])->name('client.index');
+    Route::get('/clients/create', [ClientController::class, 'create'])->name('client.create');
+    Route::post('clients', [ClientController::class, 'store'])->name('client.store');
+    Route::get('/clients/{id}/edit', [ClientController::class, 'edit'])->name('client.edit');
+    Route::put('clients/{id}', [ClientController::class, 'update'])->name('client.update');
+    Route::delete('/clients/{id}', [ClientController::class, 'destroy'])->name('client.destroy');
+
+    // Protected Customer - Billing routes
+
+    Route::get('/customer-billing', function () {
+        return view('customer-billing.index');
+    })->name('customer-billing.index');
+
+    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+});
