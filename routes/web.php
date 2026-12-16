@@ -1,9 +1,17 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\Auth\LoginController;
 
+/*
+|--------------------------------------------------------------------------
+| Root Redirect
+|--------------------------------------------------------------------------
+| Send the base URL straight to the login screen (or dashboard if already
+| authenticated — the auth middleware / guest middleware will handle it).
+*/
 Route::get('/', function () {
     return redirect()->route('login');
 });
