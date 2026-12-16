@@ -25,9 +25,9 @@
 
         {{-- Master Management --}}
         <a class="nav-link {{ request()->is('client*') ? 'active' : '' }}"
-           data-sidebar-toggle href="#masterMgmt"
-           role="button" aria-expanded="{{ request()->is('client*') ? 'true' : 'false' }}"
-           aria-controls="masterMgmt">
+            data-sidebar-toggle href="#masterMgmt"
+            role="button" aria-expanded="{{ request()->is('client*') ? 'true' : 'false' }}"
+            aria-controls="masterMgmt">
             <i class="bi bi-people"></i>
             <span>Master Management</span>
             <i class="bi bi-chevron-down nav-arrow"></i>
@@ -39,9 +39,16 @@
             </a>
         </div>
 
+        {{-- Customer Billing --}}
+        <a href="{{ route('customer-billing.index') }}"
+            class="nav-link {{ request()->is('customer-billing*') ? 'active' : '' }}">
+            <i class="bi bi-receipt"></i>
+            <span>Customer Billing</span>
+        </a>
+
         {{-- Purchase Management --}}
         <a class="nav-link" data-sidebar-toggle href="#purchaseMgmt" role="button"
-           aria-expanded="false" aria-controls="purchaseMgmt">
+            aria-expanded="false" aria-controls="purchaseMgmt">
             <i class="bi bi-cart"></i>
             <span>Purchase Management</span>
             <i class="bi bi-chevron-down nav-arrow"></i>
@@ -53,7 +60,7 @@
 
         {{-- Inventory & Transfer --}}
         <a class="nav-link" data-sidebar-toggle href="#inventoryMgmt" role="button"
-           aria-expanded="false" aria-controls="inventoryMgmt">
+            aria-expanded="false" aria-controls="inventoryMgmt">
             <i class="bi bi-box-seam"></i>
             <span>Inventory &amp; Transfer</span>
             <i class="bi bi-chevron-down nav-arrow"></i>
@@ -65,7 +72,7 @@
 
         {{-- Project Management --}}
         <a class="nav-link" data-sidebar-toggle href="#projectMgmt" role="button"
-           aria-expanded="false" aria-controls="projectMgmt">
+            aria-expanded="false" aria-controls="projectMgmt">
             <i class="bi bi-building"></i>
             <span>Project Management</span>
             <i class="bi bi-chevron-down nav-arrow"></i>
@@ -77,7 +84,7 @@
 
         {{-- Expenses & Accounts --}}
         <a class="nav-link" data-sidebar-toggle href="#financeMgmt" role="button"
-           aria-expanded="false" aria-controls="financeMgmt">
+            aria-expanded="false" aria-controls="financeMgmt">
             <i class="bi bi-currency-rupee"></i>
             <span>Expenses &amp; Accounts</span>
             <i class="bi bi-chevron-down nav-arrow"></i>
@@ -121,55 +128,55 @@
 {{-- Sidebar JS: dropdowns + mobile toggle --}}
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', () => {
 
-    // ---- Sidebar dropdowns (vanilla, no Bootstrap dependency) ----
-    document.querySelectorAll('.sidebar-nav [data-sidebar-toggle]').forEach(trigger => {
-        trigger.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
+        // ---- Sidebar dropdowns (vanilla, no Bootstrap dependency) ----
+        document.querySelectorAll('.sidebar-nav [data-sidebar-toggle]').forEach(trigger => {
+            trigger.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
 
-            const selector = trigger.getAttribute('href');
-            const target = selector ? document.querySelector(selector) : null;
-            if (!target) return;
+                const selector = trigger.getAttribute('href');
+                const target = selector ? document.querySelector(selector) : null;
+                if (!target) return;
 
-            const isOpen = target.classList.contains('show');
+                const isOpen = target.classList.contains('show');
 
-            // Close all other submenus
-            document.querySelectorAll('.sidebar-nav .nav-submenu.show').forEach(el => {
-                if (el !== target) {
-                    el.classList.remove('show');
-                    const parent = el.previousElementSibling;
-                    if (parent) {
-                        parent.setAttribute('aria-expanded', 'false');
-                        parent.querySelector('.nav-arrow')?.classList.remove('rotated');
+                // Close all other submenus
+                document.querySelectorAll('.sidebar-nav .nav-submenu.show').forEach(el => {
+                    if (el !== target) {
+                        el.classList.remove('show');
+                        const parent = el.previousElementSibling;
+                        if (parent) {
+                            parent.setAttribute('aria-expanded', 'false');
+                            parent.querySelector('.nav-arrow')?.classList.remove('rotated');
+                        }
                     }
-                }
+                });
+
+                // Toggle this one
+                target.classList.toggle('show', !isOpen);
+                trigger.setAttribute('aria-expanded', String(!isOpen));
+                trigger.querySelector('.nav-arrow')?.classList.toggle('rotated', !isOpen);
             });
-
-            // Toggle this one
-            target.classList.toggle('show', !isOpen);
-            trigger.setAttribute('aria-expanded', String(!isOpen));
-            trigger.querySelector('.nav-arrow')?.classList.toggle('rotated', !isOpen);
         });
+
+        // ---- Mobile sidebar toggle ----
+        const sidebar = document.getElementById('appSidebar');
+        const backdrop = document.getElementById('sidebarBackdrop');
+        const toggle = document.getElementById('sidebarToggle');
+
+        function closeSidebar() {
+            sidebar?.classList.remove('is-open');
+            backdrop?.classList.remove('is-open');
+        }
+
+        toggle?.addEventListener('click', () => {
+            sidebar?.classList.toggle('is-open');
+            backdrop?.classList.toggle('is-open');
+        });
+        backdrop?.addEventListener('click', closeSidebar);
+
     });
-
-    // ---- Mobile sidebar toggle ----
-    const sidebar  = document.getElementById('appSidebar');
-    const backdrop = document.getElementById('sidebarBackdrop');
-    const toggle   = document.getElementById('sidebarToggle');
-
-    function closeSidebar() {
-        sidebar?.classList.remove('is-open');
-        backdrop?.classList.remove('is-open');
-    }
-
-    toggle?.addEventListener('click', () => {
-        sidebar?.classList.toggle('is-open');
-        backdrop?.classList.toggle('is-open');
-    });
-    backdrop?.addEventListener('click', closeSidebar);
-
-});
 </script>
 @endpush
