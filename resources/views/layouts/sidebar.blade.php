@@ -25,7 +25,7 @@
 
         {{-- Master Management --}}
         <a class="nav-link {{ request()->is('client*') ? 'active' : '' }}"
-           data-bs-toggle="collapse" href="#masterMgmt"
+           data-sidebar-toggle href="#masterMgmt"
            role="button" aria-expanded="{{ request()->is('client*') ? 'true' : 'false' }}"
            aria-controls="masterMgmt">
             <i class="bi bi-people"></i>
@@ -33,13 +33,14 @@
             <i class="bi bi-chevron-down nav-arrow"></i>
         </a>
         <div class="collapse nav-submenu {{ request()->is('client*') ? 'show' : '' }}" id="masterMgmt">
-            <a href="{{ route('client.index') }}" class="nav-link">
+            <a href="{{ route('client.index') }}" class="nav-link {{ request()->is('client*') ? 'active' : '' }}">
                 <i class="bi bi-person-lines-fill"></i>
                 <span>Client Management</span>
             </a>
         </div>
 
-        <a class="nav-link" data-bs-toggle="collapse" href="#purchaseMgmt" role="button"
+        {{-- Purchase Management --}}
+        <a class="nav-link" data-sidebar-toggle href="#purchaseMgmt" role="button"
            aria-expanded="false" aria-controls="purchaseMgmt">
             <i class="bi bi-cart"></i>
             <span>Purchase Management</span>
@@ -50,7 +51,8 @@
             <a href="#" class="nav-link"><i class="bi bi-truck"></i><span>Suppliers</span></a>
         </div>
 
-        <a class="nav-link" data-bs-toggle="collapse" href="#inventoryMgmt" role="button"
+        {{-- Inventory & Transfer --}}
+        <a class="nav-link" data-sidebar-toggle href="#inventoryMgmt" role="button"
            aria-expanded="false" aria-controls="inventoryMgmt">
             <i class="bi bi-box-seam"></i>
             <span>Inventory &amp; Transfer</span>
@@ -61,7 +63,8 @@
             <a href="#" class="nav-link"><i class="bi bi-arrow-left-right"></i><span>Transfers</span></a>
         </div>
 
-        <a class="nav-link" data-bs-toggle="collapse" href="#projectMgmt" role="button"
+        {{-- Project Management --}}
+        <a class="nav-link" data-sidebar-toggle href="#projectMgmt" role="button"
            aria-expanded="false" aria-controls="projectMgmt">
             <i class="bi bi-building"></i>
             <span>Project Management</span>
@@ -72,7 +75,8 @@
             <a href="#" class="nav-link"><i class="bi bi-people-fill"></i><span>Teams</span></a>
         </div>
 
-        <a class="nav-link" data-bs-toggle="collapse" href="#financeMgmt" role="button"
+        {{-- Expenses & Accounts --}}
+        <a class="nav-link" data-sidebar-toggle href="#financeMgmt" role="button"
            aria-expanded="false" aria-controls="financeMgmt">
             <i class="bi bi-currency-rupee"></i>
             <span>Expenses &amp; Accounts</span>
@@ -99,13 +103,73 @@
             <i class="bi bi-gear"></i>
             <span>Settings</span>
         </a>
-        <a href="#" class="nav-link nav-link-danger">
-            <i class="bi bi-box-arrow-right"></i>
-            <span>Logout</span>
-        </a>
+
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit" class="nav-link nav-link-danger" style="width:100%; border:0; background:none; text-align:left;">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Logout</span>
+            </button>
+        </form>
     </div>
 
 </aside>
 
 {{-- Mobile backdrop --}}
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+{{-- Sidebar JS: dropdowns + mobile toggle --}}
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // ---- Sidebar dropdowns (vanilla, no Bootstrap dependency) ----
+    document.querySelectorAll('.sidebar-nav [data-sidebar-toggle]').forEach(trigger => {
+        trigger.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const selector = trigger.getAttribute('href');
+            const target = selector ? document.querySelector(selector) : null;
+            if (!target) return;
+
+            const isOpen = target.classList.contains('show');
+
+            // Close all other submenus
+            document.querySelectorAll('.sidebar-nav .nav-submenu.show').forEach(el => {
+                if (el !== target) {
+                    el.classList.remove('show');
+                    const parent = el.previousElementSibling;
+                    if (parent) {
+                        parent.setAttribute('aria-expanded', 'false');
+                        parent.querySelector('.nav-arrow')?.classList.remove('rotated');
+                    }
+                }
+            });
+
+            // Toggle this one
+            target.classList.toggle('show', !isOpen);
+            trigger.setAttribute('aria-expanded', String(!isOpen));
+            trigger.querySelector('.nav-arrow')?.classList.toggle('rotated', !isOpen);
+        });
+    });
+
+    // ---- Mobile sidebar toggle ----
+    const sidebar  = document.getElementById('appSidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    const toggle   = document.getElementById('sidebarToggle');
+
+    function closeSidebar() {
+        sidebar?.classList.remove('is-open');
+        backdrop?.classList.remove('is-open');
+    }
+
+    toggle?.addEventListener('click', () => {
+        sidebar?.classList.toggle('is-open');
+        backdrop?.classList.toggle('is-open');
+    });
+    backdrop?.addEventListener('click', closeSidebar);
+
+});
+</script>
+@endpush
