@@ -32,7 +32,7 @@
             <!-- Main Navigation -->
             <nav class="sidebar-menu">
 
-                <a href="#" class="sidebar-link">
+                <a href="{{ route('dashboard') }}" class="sidebar-link">
                     <i class="bi bi-house-door-fill"></i>
                     <span>Dashboard</span>
                 </a>
