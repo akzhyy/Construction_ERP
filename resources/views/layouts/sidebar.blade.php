@@ -55,7 +55,9 @@
         </a>
         <div class="collapse nav-submenu" id="purchaseMgmt">
             <a href="#" class="nav-link"><i class="bi bi-receipt"></i><span>Purchase Orders</span></a>
-            <a href="#" class="nav-link"><i class="bi bi-truck"></i><span>Suppliers</span></a>
+            <a href="{{ route('supplier.index') }}" class="nav-link {{ request()->is('supplier*') ? 'active' : '' }}">
+            <i class="bi bi-truck"></i><span>Suppliers</span>
+        </a>
         </div>
 
         {{-- Inventory & Transfer --}}
