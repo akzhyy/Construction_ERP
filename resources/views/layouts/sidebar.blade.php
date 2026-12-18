@@ -39,6 +39,22 @@
             </a>
         </div>
 
+        {{-- Project Management --}}
+        <a class="nav-link" data-sidebar-toggle href="#projectMgmt" role="button"
+            aria-expanded="false" aria-controls="projectMgmt">
+            <i class="bi bi-building"></i>
+            <span>Project Management</span>
+            <i class="bi bi-chevron-down nav-arrow"></i>
+        </a>
+
+        <div class="collapse nav-submenu" id="projectMgmt">
+        {{-- Projects--}}
+        <a href="{{ route('projects.dashboard') }}" class="nav-link"><i class="bi bi-kanban"></i><span>Projects</span></a>
+
+        {{-- Teams --}}
+        <a href="#" class="nav-link"><i class="bi bi-people-fill"></i><span>Teams</span></a>
+        </div>
+
         {{-- Customer Billing --}}
         <a href="{{ route('customer-billing.index') }}"
             class="nav-link {{ request()->is('customer-billing*') ? 'active' : '' }}">
@@ -72,21 +88,7 @@
             <a href="#" class="nav-link"><i class="bi bi-arrow-left-right"></i><span>Transfers</span></a>
         </div>
 
-        {{-- Project Management --}}
-        <a class="nav-link" data-sidebar-toggle href="#projectMgmt" role="button"
-            aria-expanded="false" aria-controls="projectMgmt">
-            <i class="bi bi-building"></i>
-            <span>Project Management</span>
-            <i class="bi bi-chevron-down nav-arrow"></i>
-        </a>
 
-        <div class="collapse nav-submenu" id="projectMgmt">
-        {{-- Projects Dashboard --}}
-        <a href="{{ route('projects.dashboard') }}" class="nav-link"><i class="bi bi-kanban"></i><span>Projects</span></a>
-
-        {{-- Teams --}}
-        <a href="#" class="nav-link"><i class="bi bi-people-fill"></i><span>Teams</span></a>
-        </div>
 
 
         {{-- Expenses & Accounts --}}

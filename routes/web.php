@@ -43,6 +43,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/project-management', [ProjectController::class, 'index'])->name('projects.dashboard');
     // Project Registration
     Route::get('/project-management/create', [ProjectController::class, 'create'])->name('projects.create');
+    Route::post('/project-management', [ProjectController::class, 'store'])->name('projects.store');
+    Route::get('/project-management/{project}/edit', [ProjectController::class, 'edit']) ->name('projects.edit');
+
+    Route::put('/project-management/{project}', [ProjectController::class, 'update'])->name('projects.update');
+
+    Route::delete('/project-management/{project}', [ProjectController::class, 'destroy'])->name('projects.destroy');
 
     // Client Management
     Route::get('/clients',           [ClientController::class, 'index'])  ->name('client.index');
