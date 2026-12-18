@@ -19,7 +19,7 @@
         </div>
 
         {{-- Project registration route will be added later --}}
-        <a href="#" class="btn-ghost">
+        <a href="{{ route('projects.create') }}" class="btn-ghost">
             <i class="bi bi-plus-lg"></i>
             Add New Project
         </a>
@@ -34,7 +34,7 @@
             </div>
             <div class="stat-body">
                 <span class="stat-label">Total Projects</span>
-                <h3 class="stat-value">0</h3>
+                <h3 class="stat-value">{{ $totalProjects }}</h3>
                 <span class="stat-trend">All registered projects</span>
             </div>
         </div>
@@ -45,7 +45,7 @@
             </div>
             <div class="stat-body">
                 <span class="stat-label">Ongoing Projects</span>
-                <h3 class="stat-value">0</h3>
+                <h3 class="stat-value">{{ $ongoingProjects }}</h3>
                 <span class="stat-trend">Currently in progress</span>
             </div>
         </div>
@@ -56,7 +56,7 @@
             </div>
             <div class="stat-body">
                 <span class="stat-label">Completed Projects</span>
-                <h3 class="stat-value">0</h3>
+                <h3 class="stat-value">{{ $completedProjects }}</h3>
                 <span class="stat-trend">Successfully completed</span>
             </div>
         </div>
@@ -67,7 +67,7 @@
             </div>
             <div class="stat-body">
                 <span class="stat-label">Delayed Projects</span>
-                <h3 class="stat-value">0</h3>
+                <h3 class="stat-value">{{ $delayedProjects }}</h3>
                 <span class="stat-trend">Past expected completion</span>
             </div>
         </div>
@@ -77,32 +77,91 @@
     {{-- Main Dashboard Grid --}}
     <div class="dash-grid mb-4">
 
-        {{-- Recent Projects --}}
-        <div class="panel panel-lg">
+        
+{{-- Recent Projects --}}
+<div class="panel panel-lg">
 
-            <div class="panel-head">
-                <div>
-                    <h3>Recent Projects</h3>
-                    <p>Overview of recently registered projects</p>
-                </div>
-
-                <a href="#" class="btn-ghost">
-                    View All
-                    <i class="bi bi-arrow-right"></i>
-                </a>
-            </div>
-
-            <div class="project-list">
-
-                <div class="empty-row">
-                    <i class="bi bi-folder2-open"></i>
-                    <p>No projects registered yet.</p>
-                    <small>Newly registered projects will appear here.</small>
-                </div>
-
-            </div>
-
+    <div class="panel-head">
+        <div>
+            <h3>Recent Projects</h3>
+            <p>Overview of recently registered projects</p>
         </div>
+
+        <a href="#" class="btn-ghost">
+            View All
+            <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="project-list">
+
+        @forelse($projects->take(5) as $project)
+
+            <div class="project-row">
+
+                <div class="project-info">
+                    <strong>{{ $project->project_name }}</strong>
+
+                    <small>
+                        {{ $project->project_code }} |
+                        {{ $project->client->name ?? 'No Client' }}
+                    </small>
+
+                    <small>
+                        Location: {{ $project->site_location }}
+                    </small>
+
+                    <small>
+                        Start: {{ $project->start_date }}
+                        | Expected: {{ $project->expected_completion_date }}
+                    </small>
+
+                    <div class="progress mt-2" style="height: 7px;">
+                        <div class="progress-bar"
+                             role="progressbar"
+                             style="width: {{ $project->progress_percentage }}%">
+                        </div>
+                    </div>
+
+                    <small>
+                        {{ $project->progress_percentage }}% Completed
+                    </small>
+                </div>
+                <div class="d-flex flex-column align-items-end gap-2">
+                
+                <span class="pill pill-info">
+                    {{ $project->status }}
+                </span>
+                <div class="d-flex gap-2">
+                    <a href="{{ route('projects.edit', $project->id) }}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-pencil"></i>
+                        Edit
+                    </a>
+                    <form action="{{ route('projects.destroy', $project->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this project?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-sm btn-danger">
+                            <i class="bi bi-trash"></i>
+                            Delete
+                        </button>
+                    </form> 
+                </div>
+            </div>
+
+        @empty
+
+            <div class="empty-row">
+                <i class="bi bi-folder2-open"></i>
+                <p>No projects registered yet.</p>
+                <small>Newly registered projects will appear here.</small>
+            </div>
+
+        @endforelse
+
+    </div>
+
+</div>
+
 
         {{-- Quick Actions --}}
         <div class="panel">
@@ -157,39 +216,57 @@
 
             <div class="project-list">
 
-                <div class="project-row">
-                    <div class="project-info">
-                        <strong>Planning</strong>
-                        <small>Projects under planning</small>
-                    </div>
-                    <span class="pill pill-info">0 Projects</span>
-                </div>
+            @forelse($projects->take(5) as $project)
 
                 <div class="project-row">
                     <div class="project-info">
-                        <strong>Ongoing</strong>
-                        <small>Projects currently in progress</small>
+                    <strong>{{ $project->project_name }}</strong>
+
+                    <small>
+                    {{ $project->project_code }} |
+                    {{ $project->client->name ?? 'No Client' }}
+                    </small>
+
+                    <small>
+                    Location: {{ $project->site_location }}
+                    </small>
+
+                    <small>
+                      Start:
+                      {{ \Carbon\Carbon::parse($project->start_date)->format('d-m-Y') }}
+                      |
+                      Expected Completion:
+                      {{ \Carbon\Carbon::parse($project->expected_completion_date)->format('d-m-Y') }}
+                    </small>
+
+                    <div class="progress mt-2" style="height: 7px;">
+                        <div class="progress-bar"
+                         role="progressbar"
+                         style="width: {{ $project->progress_percentage }}%">
+                        </div>
                     </div>
-                    <span class="pill pill-success">0 Projects</span>
+
+                    <small>{{ $project->progress_percentage }}% Completed</small>
                 </div>
 
-                <div class="project-row">
-                    <div class="project-info">
-                        <strong>Completed</strong>
-                        <small>Projects successfully completed</small>
-                    </div>
-                    <span class="pill pill-success">0 Projects</span>
+                    <span class="pill
+                      {{ $project->status == 'Completed' ? 'pill-success' :
+                      ($project->status == 'Planning' ? 'pill-info' : 'pill-warning') }}">
+                      {{ $project->status }}
+                    </span>
                 </div>
 
-                <div class="project-row">
-                    <div class="project-info">
-                        <strong>Delayed</strong>
-                        <small>Projects exceeding expected dates</small>
-                    </div>
-                    <span class="pill pill-danger">0 Projects</span>
-                </div>
+            @empty
 
+                <div class="empty-row">
+                <i class="bi bi-folder2-open"></i>
+                <p>No projects registered yet.</p>
+                <small>Newly registered projects will appear here.</small>
             </div>
+
+        @endforelse
+
+    </div>
 
         </div>
 
