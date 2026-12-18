@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\Auth\LoginController;
 
 /*
@@ -37,6 +38,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
+
+    // Project Management
+    Route::get('/project-management', [ProjectController::class, 'index'])->name('projects.dashboard');
+    // Project Registration
+    Route::get('/project-management/create', [ProjectController::class, 'create'])->name('projects.create');
 
     // Client Management
     Route::get('/clients',           [ClientController::class, 'index'])  ->name('client.index');
