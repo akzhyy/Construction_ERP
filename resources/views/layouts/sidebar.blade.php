@@ -79,10 +79,15 @@
             <span>Project Management</span>
             <i class="bi bi-chevron-down nav-arrow"></i>
         </a>
+
         <div class="collapse nav-submenu" id="projectMgmt">
-            <a href="#" class="nav-link"><i class="bi bi-kanban"></i><span>Projects</span></a>
-            <a href="#" class="nav-link"><i class="bi bi-people-fill"></i><span>Teams</span></a>
+        {{-- Projects Dashboard --}}
+        <a href="{{ route('projects.dashboard') }}" class="nav-link"><i class="bi bi-kanban"></i><span>Projects</span></a>
+
+        {{-- Teams --}}
+        <a href="#" class="nav-link"><i class="bi bi-people-fill"></i><span>Teams</span></a>
         </div>
+
 
         {{-- Expenses & Accounts --}}
         <a class="nav-link" data-sidebar-toggle href="#financeMgmt" role="button"
