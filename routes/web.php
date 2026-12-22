@@ -6,6 +6,8 @@ use App\Http\Controllers\ClientController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\PurchaseOrderController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -79,3 +81,5 @@ Route::middleware('auth')->group(function () {
     // Logout
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 });
+
+Route::resource('purchase-orders', PurchaseOrderController::class);
