@@ -354,3 +354,176 @@
 @media (max-width: 640px) {
     .po-stats { grid-template-columns: 1fr; }
 }
+
+
+/* Purchase orders extra styles — everything else comes from suppliers.css */
+
+.po-items-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+}
+.po-items-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.po-items-table thead th {
+    padding: 10px 12px;
+    text-align: left;
+    background: var(--bg-hover);
+    color: var(--text-muted, #94a3b8);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    border-bottom: 1px solid var(--border-color);
+}
+.po-items-table tbody td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-color);
+}
+.po-row-total {
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 650;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.po-totals {
+    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 320px;
+    margin-left: auto;
+}
+.po-totals-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--text-secondary, #cbd5e1);
+}
+.po-totals-row strong { color: var(--text-primary); }
+.po-small-input {
+    width: 130px;
+    padding: 6px 10px;
+    text-align: right;
+}
+.po-grand {
+    padding-top: 10px;
+    border-top: 1px solid var(--border-color);
+    font-size: 14px;
+}
+.po-grand strong { color: #2dd4bf; font-size: 15px; }
+
+.po-table-wrap { overflow-x: auto; }
+.po-table { width: 100%; border-collapse: collapse; }
+.po-table thead th {
+    padding: 10px 14px;
+    text-align: left;
+    background: var(--bg-hover);
+    color: var(--text-muted, #94a3b8);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    border-bottom: 1px solid var(--border-color);
+}
+.po-table tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 13px;
+    color: var(--text-primary);
+}
+
+
+
+
+/* Extra styles for Purchase Orders — base theme comes from suppliers.css */
+
+.po-items-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+}
+.po-items-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.po-items-table thead th {
+    padding: 10px 12px;
+    text-align: left;
+    background: var(--bg-hover);
+    color: var(--text-muted, #94a3b8);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    border-bottom: 1px solid var(--border-color);
+}
+.po-items-table tbody td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-color);
+}
+.po-row-total {
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 650;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.po-totals {
+    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 320px;
+    margin-left: auto;
+}
+.po-totals-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--text-secondary, #cbd5e1);
+}
+.po-totals-row strong { color: var(--text-primary); }
+.po-small-input {
+    width: 130px;
+    padding: 6px 10px;
+    text-align: right;
+}
+.po-grand {
+    padding-top: 10px;
+    border-top: 1px solid var(--border-color);
+    font-size: 14px;
+}
+.po-grand strong { color: #2dd4bf; font-size: 15px; }
+
+.po-table-wrap { overflow-x: auto; }
+.po-table { width: 100%; border-collapse: collapse; }
+.po-table thead th {
+    padding: 10px 14px;
+    text-align: left;
+    background: var(--bg-hover);
+    color: var(--text-muted, #94a3b8);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    border-bottom: 1px solid var(--border-color);
+}
+.po-table tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 13px;
+    color: var(--text-primary);
+}
+
+.po-modal-body {
+    max-height: 70vh;
+    overflow-y: auto;
+}
