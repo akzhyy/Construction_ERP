@@ -9,16 +9,15 @@ use Illuminate\Support\Facades\DB;
 
 class PurchaseOrderController extends Controller
 {
-    /**
-     * Show the list of purchase orders (the index page).
-     */
     public function index()
     {
         $orders = PurchaseOrder::with('supplier')
             ->when(request('search'), function ($q, $search) {
-                $q->where('po_number', 'like', "%{$search}%")
-                  ->orWhere('reference_no', 'like', "%{$search}%")
-                  ->orWhereHas('supplier', fn ($s) => $s->where('name', 'like', "%{$search}%"));
+                $q->where(function ($w) use ($search) {
+                    $w->where('po_number', 'like', "%{$search}%")
+                      ->orWhere('reference_no', 'like', "%{$search}%")
+                      ->orWhereHas('supplier', fn ($s) => $s->where('name', 'like', "%{$search}%"));
+                });
             })
             ->when(request('status'), fn ($q, $status) => $q->where('status', $status))
             ->latest()
@@ -32,23 +31,17 @@ class PurchaseOrderController extends Controller
             'cancelled' => PurchaseOrder::where('status', 'Cancelled')->count(),
         ];
 
-        return view('purchase-orders.index', compact('orders', 'stats'));
+        $suppliers = Supplier::orderBy('name')->get();
+        $nextNo = 'PO-' . str_pad((PurchaseOrder::max('id') ?? 0) + 1, 5, '0', STR_PAD_LEFT);
+
+        return view('purchase-orders.index', compact('orders', 'stats', 'suppliers', 'nextNo'));
     }
 
-    /**
-     * Show the form to create a new purchase order.
-     */
     public function create()
     {
-        $suppliers = Supplier::orderBy('name')->get();
-        $nextNo    = 'PO-' . str_pad((PurchaseOrder::max('id') ?? 0) + 1, 5, '0', STR_PAD_LEFT);
-
-        return view('purchase-orders.create', compact('suppliers', 'nextNo'));
+        return redirect()->route('purchase-orders.index');
     }
 
-    /**
-     * Save a new purchase order.
-     */
     public function store(Request $request)
     {
         $data = $this->validateOrder($request);
@@ -62,30 +55,19 @@ class PurchaseOrderController extends Controller
                          ->with('success', 'Purchase Order created successfully.');
     }
 
-    /**
-     * Show a single purchase order.
-     */
     public function show(PurchaseOrder $purchaseOrder)
     {
         $purchaseOrder->load('supplier', 'items');
-
         return view('purchase-orders.show', compact('purchaseOrder'));
     }
 
-    /**
-     * Show the form to edit a purchase order.
-     */
     public function edit(PurchaseOrder $purchaseOrder)
     {
-        $suppliers = Supplier::orderBy('name')->get();
         $purchaseOrder->load('items');
-
+        $suppliers = Supplier::orderBy('name')->get();
         return view('purchase-orders.edit', compact('purchaseOrder', 'suppliers'));
     }
 
-    /**
-     * Update an existing purchase order.
-     */
     public function update(Request $request, PurchaseOrder $purchaseOrder)
     {
         $data = $this->validateOrder($request, $purchaseOrder->id);
@@ -96,33 +78,28 @@ class PurchaseOrderController extends Controller
             $this->saveItems($purchaseOrder, $request->items ?? []);
         });
 
-        return redirect()->route('purchase-orders.index')
+        return redirect()->route('purchase-orders.show', $purchaseOrder)
                          ->with('success', 'Purchase Order updated successfully.');
     }
 
-    /**
-     * Delete a purchase order.
-     */
     public function destroy(PurchaseOrder $purchaseOrder)
     {
         $purchaseOrder->delete();
-
         return back()->with('success', 'Purchase Order deleted.');
     }
 
-    // ---------------------------------------------------------------
-    // Helpers
-    // ---------------------------------------------------------------
-
     private function validateOrder(Request $request, $ignoreId = null): array
     {
-        $uniqueRule = 'unique:purchase_orders,po_number';
-        if ($ignoreId) {
-            $uniqueRule .= ',' . $ignoreId . ',id';
-        }
+        $unique = 'unique:purchase_orders,po_number' . ($ignoreId ? ",{$ignoreId},id" : '');
+
+        // Remove completely empty item rows
+        $items = array_values(array_filter($request->items ?? [], function ($it) {
+            return !empty($it['item_name']) || !empty($it['quantity']) || !empty($it['unit_price']);
+        }));
+        $request->merge(['items' => $items]);
 
         $request->validate([
-            'po_number'     => 'required|string|' . $uniqueRule,
+            'po_number'     => "required|string|{$unique}",
             'supplier_id'   => 'required|exists:suppliers,id',
             'po_date'       => 'required|date',
             'expected_date' => 'nullable|date',
@@ -135,16 +112,18 @@ class PurchaseOrderController extends Controller
             'items.*.item_name' => 'required|string|max:255',
             'items.*.quantity'  => 'required|numeric|min:0.01',
             'items.*.unit_price'=> 'required|numeric|min:0',
+        ], [
+            'items.required' => 'Please add at least one item to the purchase order.',
+            'items.min'      => 'Please add at least one item to the purchase order.',
         ]);
 
         $subtotal = 0;
-        foreach ($request->items ?? [] as $it) {
-            $subtotal += ((float) ($it['quantity'] ?? 0)) * ((float) ($it['unit_price'] ?? 0));
+        foreach ($items as $it) {
+            $subtotal += (float) $it['quantity'] * (float) $it['unit_price'];
         }
 
         $discount = (float) ($request->discount ?? 0);
         $tax      = (float) ($request->tax_amount ?? 0);
-        $grand    = $subtotal - $discount + $tax;
 
         return [
             'po_number'     => $request->po_number,
@@ -156,7 +135,7 @@ class PurchaseOrderController extends Controller
             'subtotal'      => round($subtotal, 2),
             'discount'      => round($discount, 2),
             'tax_amount'    => round($tax, 2),
-            'grand_total'   => round($grand, 2),
+            'grand_total'   => round($subtotal - $discount + $tax, 2),
             'notes'         => $request->notes,
         ];
     }
@@ -164,6 +143,8 @@ class PurchaseOrderController extends Controller
     private function saveItems(PurchaseOrder $order, array $items): void
     {
         foreach ($items as $it) {
+            if (empty($it['item_name'])) continue;
+
             $qty   = (float) $it['quantity'];
             $price = (float) $it['unit_price'];
 
