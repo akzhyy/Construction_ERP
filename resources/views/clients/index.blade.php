@@ -1,377 +1,408 @@
-
 @extends('layouts.app')
 
-@section('title', 'Client Management')
+@section('title', 'Clients · BuildPro ERP')
+@section('page-title', 'Clients')
+@section('page-subtitle', 'Manage your customers and their business information')
+
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/clients.css') }}">
+@endpush
 
 @section('content')
 
-<div class="container-fluid px-0">
+<div class="clients-page">
 
-    {{-- Page Heading --}}
-    <div class="client-page-heading">
-        <div>
-            <h1>Client Management</h1>
-            <p>Manage your customers and their business information.</p>
+    {{-- Success message --}}
+    @if (session('success'))
+        <div class="client-alert client-alert-success">
+            <i class="bi bi-check-circle-fill"></i>
+            {{ session('success') }}
         </div>
+    @endif
 
-        <a href="{{ route('client.create') }}" class="btn btn-teal">
-            <i class="bi bi-plus-lg"></i> Add New Client
-        </a>
-    </div>
+    {{-- Summary cards --}}
+    <section class="client-stats">
 
-    {{-- Summary Cards --}}
-    <div class="stat-grid">
-
-        <div class="stat-card">
-            <div class="stat-icon bg-indigo">
+        <div class="client-stat-card">
+            <div class="client-stat-icon client-icon-teal">
                 <i class="bi bi-people-fill"></i>
             </div>
-            <div class="stat-body">
-                <span class="stat-label">Total Customers</span>
-                <h3 class="stat-value">{{ $totalCustomers }}</h3>
+            <div>
+                <span>Total Clients</span>
+                <h2>{{ $totalCustomers }}</h2>
             </div>
         </div>
 
-        <div class="stat-card">
-            <div class="stat-icon bg-emerald">
+        <div class="client-stat-card">
+            <div class="client-stat-icon client-icon-green">
                 <i class="bi bi-person-check-fill"></i>
             </div>
-            <div class="stat-body">
-                <span class="stat-label">Active Customers</span>
-                <h3 class="stat-value">{{ $activeCustomers }}</h3>
+            <div>
+                <span>Active Clients</span>
+                <h2>{{ $activeCustomers }}</h2>
             </div>
         </div>
 
-        <div class="stat-card">
-            <div class="stat-icon bg-amber">
+        <div class="client-stat-card">
+            <div class="client-stat-icon client-icon-red">
                 <i class="bi bi-person-dash-fill"></i>
             </div>
-            <div class="stat-body">
-                <span class="stat-label">Inactive Customers</span>
-                <h3 class="stat-value">{{ $inactiveCustomers }}</h3>
+            <div>
+                <span>Inactive Clients</span>
+                <h2>{{ $inactiveCustomers }}</h2>
             </div>
         </div>
 
-        <div class="stat-card">
-            <div class="stat-icon bg-rose">
+        <div class="client-stat-card">
+            <div class="client-stat-icon client-icon-amber">
                 <i class="bi bi-person-plus-fill"></i>
             </div>
-            <div class="stat-body">
-                <span class="stat-label">New Customers</span>
-                <h3 class="stat-value">{{ $newCustomers }}</h3>
-            </div>
-        </div>
-
-    </div>
-
-    {{-- Customer List --}}
-    <div class="panel">
-
-        <div class="panel-head">
             <div>
-                <h3>Customer Directory</h3>
-                <p>View, search and manage registered customers.</p>
+                <span>New Clients</span>
+                <h2>{{ $newCustomers }}</h2>
             </div>
-
-            <span class="pill pill-success">
-                {{ $totalCustomers }} Customers
-            </span>
         </div>
 
-        {{-- Search and Filters --}}
-        <form method="GET" action="{{ route('client.index') }}"
-              class="client-filter-form">
+    </section>
 
-            <div class="row g-3">
+    {{-- Client table panel --}}
+    <section class="client-panel">
 
-                <div class="col-lg-5">
-                    <label class="form-label">Search Customers</label>
-                    <div class="input-group">
-                        <input
-                            type="text"
-                            name="search"
-                            class="form-control"
-                            placeholder="Search name, company, email or phone..."
-                            value="{{ request('search') }}">
-
-                        <button type="submit" class="btn btn-teal">
-                            <i class="bi bi-search"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="col-lg-3">
-                    <label class="form-label">Customer Type</label>
-                    <select name="customer_type" class="form-select">
-                        <option value="">All Customer Types</option>
-                        <option value="Company" {{ request('customer_type') == 'Company' ? 'selected' : '' }}>Company</option>
-                        <option value="Individual" {{ request('customer_type') == 'Individual' ? 'selected' : '' }}>Individual</option>
-                    </select>
-                </div>
-
-                <div class="col-lg-2">
-                    <label class="form-label">Status</label>
-                    <select name="status" class="form-select">
-                        <option value="">All Status</option>
-                        <option value="Active" {{ request('status') == 'Active' ? 'selected' : '' }}>Active</option>
-                        <option value="Inactive" {{ request('status') == 'Inactive' ? 'selected' : '' }}>Inactive</option>
-                    </select>
-                </div>
-
-                <div class="col-lg-2 d-flex align-items-end gap-2">
-                    <button type="submit" class="btn btn-teal flex-grow-1">
-                        Apply
-                    </button>
-
-                    <a href="{{ route('client.index') }}" class="btn btn-ghost">
-                        Reset
-                    </a>
-                </div>
-
+        <div class="client-panel-header">
+            <div>
+                <h3>All Clients</h3>
+                <p>{{ $clients->total() }} clients registered</p>
             </div>
+
+            <button type="button"
+                    class="client-add-btn"
+                    data-bs-toggle="modal"
+                    data-bs-target="#clientModal">
+                <i class="bi bi-plus-lg"></i>
+                Add Client
+            </button>
+        </div>
+
+        {{-- Search and filters --}}
+        <form method="GET"
+              action="{{ route('client.index') }}"
+              class="client-toolbar">
+
+            <div class="client-search-box">
+                <i class="bi bi-search"></i>
+                <input type="text"
+                       name="search"
+                       value="{{ request('search') }}"
+                       placeholder="Search name, company, email, phone...">
+            </div>
+
+            <select name="customer_type" class="client-filter">
+                <option value="">All Types</option>
+                <option value="Company" @selected(request('customer_type') === 'Company')>
+                    Company
+                </option>
+                <option value="Individual" @selected(request('customer_type') === 'Individual')>
+                    Individual
+                </option>
+            </select>
+
+            <select name="status" class="client-filter">
+                <option value="">All Status</option>
+                <option value="Active" @selected(request('status') === 'Active')>
+                    Active
+                </option>
+                <option value="Inactive" @selected(request('status') === 'Inactive')>
+                    Inactive
+                </option>
+            </select>
+
+            <button type="submit" class="client-filter-btn">
+                <i class="bi bi-funnel"></i>
+                Filter
+            </button>
+
+            @if (request()->hasAny(['search', 'customer_type', 'status']))
+                <a href="{{ route('client.index') }}" class="client-reset-btn">
+                    Reset
+                </a>
+            @endif
+
         </form>
 
-        {{-- Customer Table --}}
-        <div class="table-responsive mt-4">
-
-            <table class="table table-dark table-hover align-middle client-table">
+        {{-- Table --}}
+        <div class="client-table-wrap">
+            <table class="client-table">
 
                 <thead>
                     <tr>
-                        <th>ID</th>
-                        <th>Customer Name</th>
+                        <th>Client</th>
+                        <th>Contact Details</th>
+                        <th>Client Type</th>
                         <th>Company</th>
-                        <th>Email</th>
-                        <th>Phone</th>
                         <th>Status</th>
-                        <th>Actions</th>
+                        <th class="text-end">Actions</th>
                     </tr>
                 </thead>
 
                 <tbody>
+                    @forelse ($clients as $client)
+                        <tr>
 
-                    @forelse($clients as $client)
+                            <td>
+                                <div class="client-name-cell">
+                                    <div class="client-avatar">
+                                        {{ strtoupper(substr($client->name, 0, 1)) }}
+                                    </div>
 
-                    <tr>
-                        <td>{{ $client->id }}</td>
-                        <td class="fw-semibold">{{ $client->name }}</td>
-                        <td>{{ $client->company_name ?: '—' }}</td>
-                        <td>{{ $client->email }}</td>
-                        <td>{{ $client->phone }}</td>
+                                    <div>
+                                        <strong>{{ $client->name }}</strong>
 
-                        <td>
-                            @if($client->status == 'Active')
-                                <span class="pill pill-success">Active</span>
-                            @else
-                                <span class="pill pill-danger">Inactive</span>
-                            @endif
-                        </td>
+                                        @if ($client->company_name)
+                                            <small>{{ $client->company_name }}</small>
+                                        @endif
+                                    </div>
+                                </div>
+                            </td>
 
-                        <td>
-                            <div class="d-flex gap-2">
+                            <td>
+                                <div class="client-contact-cell">
+                                    @if ($client->contact_person)
+                                        <span>
+                                            <i class="bi bi-person"></i>
+                                            {{ $client->contact_person }}
+                                        </span>
+                                    @endif
 
-                                <a href="{{ route('client.edit', $client->id) }}"
-                                   class="btn btn-sm btn-outline-info">
-                                    <i class="bi bi-pencil-square"></i> Edit
-                                </a>
+                                    @if ($client->email)
+                                        <span>
+                                            <i class="bi bi-envelope"></i>
+                                            {{ $client->email }}
+                                        </span>
+                                    @endif
 
-                                <button type="button"
-                                        class="btn btn-sm btn-outline-danger"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#deleteClient{{ $client->id }}">
-                                    <i class="bi bi-trash"></i> Delete
-                                </button>
+                                    @if ($client->phone)
+                                        <span>
+                                            <i class="bi bi-telephone"></i>
+                                            {{ $client->phone }}
+                                        </span>
+                                    @endif
 
-                            </div>
+                                    @if (!$client->contact_person && !$client->email && !$client->phone)
+                                        <span class="client-muted">No contact details</span>
+                                    @endif
+                                </div>
+                            </td>
 
-                            {{-- Delete Confirmation Modal --}}
-                            <div class="modal fade"
-                                 id="deleteClient{{ $client->id }}"
-                                 tabindex="-1">
+                            <td>
+                                <span class="client-type-badge">
+                                    {{ $client->customer_type ?: '—' }}
+                                </span>
+                            </td>
 
-                                <div class="modal-dialog modal-dialog-centered">
-                                    <div class="modal-content">
+                            <td>
+                                <span class="client-company-cell">
+                                    {{ $client->company_name ?: '—' }}
+                                </span>
+                            </td>
 
-                                        <div class="modal-header">
-                                            <h5 class="modal-title">Confirm Deletion</h5>
-                                            <button type="button"
-                                                    class="btn-close"
-                                                    data-bs-dismiss="modal"></button>
-                                        </div>
+                            <td>
+                                @if ($client->status === 'Active')
+                                    <span class="client-status status-active">
+                                        <span></span> Active
+                                    </span>
+                                @else
+                                    <span class="client-status status-inactive">
+                                        <span></span> Inactive
+                                    </span>
+                                @endif
+                            </td>
 
-                                        <div class="modal-body">
-                                            Are you sure you want to delete
-                                            <strong>{{ $client->name }}</strong>?
-                                            This action cannot be undone.
-                                        </div>
+                            <td>
+                                <div class="client-actions">
 
-                                        <div class="modal-footer">
+                                    <a href="{{ route('client.edit', $client->id) }}"
+                                       class="client-action-btn"
+                                       title="Edit client">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
 
-                                            <button type="button"
-                                                    class="btn btn-secondary"
-                                                    data-bs-dismiss="modal">
-                                                Cancel
-                                            </button>
+                                    <button type="button"
+                                            class="client-action-btn client-delete-btn"
+                                            title="Delete client"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteClient{{ $client->id }}">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
 
-                                            <form action="{{ route('client.destroy', $client->id) }}"
-                                                  method="POST">
-                                                @csrf
-                                                @method('DELETE')
+                                </div>
 
-                                                <button type="submit" class="btn btn-danger">
-                                                    Yes, Delete
+                                {{-- Delete Confirmation Modal --}}
+                                <div class="modal fade client-delete-modal"
+                                     id="deleteClient{{ $client->id }}"
+                                     tabindex="-1"
+                                     aria-hidden="true">
+
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+
+                                            <div class="modal-header client-modal-header">
+                                                <div>
+                                                    <h5 class="modal-title">
+                                                        <i class="bi bi-exclamation-triangle"></i>
+                                                        Confirm Deletion
+                                                    </h5>
+                                                    <p>This action cannot be undone.</p>
+                                                </div>
+
+                                                <button type="button"
+                                                        class="btn-close btn-close-white"
+                                                        data-bs-dismiss="modal"
+                                                        aria-label="Close"></button>
+                                            </div>
+
+                                            <div class="modal-body client-modal-body">
+                                                Are you sure you want to delete
+                                                <strong>{{ $client->name }}</strong>?
+                                            </div>
+
+                                            <div class="modal-footer client-modal-footer">
+                                                <button type="button"
+                                                        class="client-cancel-btn"
+                                                        data-bs-dismiss="modal">
+                                                    Cancel
                                                 </button>
-                                            </form>
+
+                                                <form action="{{ route('client.destroy', $client->id) }}"
+                                                      method="POST">
+                                                    @csrf
+                                                    @method('DELETE')
+
+                                                    <button type="submit" class="client-confirm-delete-btn">
+                                                        <i class="bi bi-trash"></i>
+                                                        Yes, Delete
+                                                    </button>
+                                                </form>
+                                            </div>
 
                                         </div>
                                     </div>
                                 </div>
-                            </div>
 
-                        </td>
-                    </tr>
+                            </td>
+
+                        </tr>
 
                     @empty
+                        <tr>
+                            <td colspan="6">
+                                <div class="client-empty-state">
+                                    <i class="bi bi-inbox"></i>
+                                    <h4>No clients found</h4>
+                                    <p>Add a client or change your search filters.</p>
 
-                    <tr>
-                        <td colspan="7" class="text-center py-5 text-secondary">
-                            <i class="bi bi-people fs-2 d-block mb-2"></i>
-                            No customers found.
-                        </td>
-                    </tr>
-
+                                    <button type="button"
+                                            class="client-add-btn"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#clientModal">
+                                        <i class="bi bi-plus-lg"></i>
+                                        Add Client
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
                     @endforelse
-
                 </tbody>
-            </table>
 
+            </table>
         </div>
 
         {{-- Pagination --}}
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-3">
+        @if ($clients->hasPages())
+            <div class="client-pagination">
+                {{ $clients->withQueryString()->links() }}
+            </div>
+        @endif
 
-            <div class="text-secondary small">
-                Showing {{ $clients->firstItem() ?? 0 }}
-                to {{ $clients->lastItem() ?? 0 }}
-                of {{ $clients->total() }} customers
+    </section>
+
+</div>
+
+
+{{-- Add Client Modal --}}
+<div class="modal fade client-modal"
+     id="clientModal"
+     tabindex="-1"
+     aria-labelledby="clientModalTitle"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+
+        <div class="modal-content">
+
+            <div class="modal-header client-modal-header">
+                <div>
+                    <h5 class="modal-title" id="clientModalTitle">
+                        <i class="bi bi-person-plus"></i>
+                        Add New Client
+                    </h5>
+                    <p>Enter the client's business and contact information.</p>
+                </div>
+
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"></button>
             </div>
 
-            <div>
-                {{ $clients->withQueryString()->links('pagination::bootstrap-5') }}
-            </div>
+            <form method="POST"
+                  action="{{ route('client.store') }}"
+                  id="clientCreateForm">
+
+                @csrf
+
+                <div class="modal-body client-modal-body">
+
+                    @if ($errors->any())
+                        <div class="client-validation-alert">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <div>
+                                <strong>Please check the following:</strong>
+                                <ul>
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        </div>
+                    @endif
+
+                    @include('clients._form', ['client' => null])
+
+                </div>
+
+            </form>
 
         </div>
 
     </div>
-
 </div>
 
 @endsection
 
-@push('styles')
-<style>
-    .client-page-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 16px;
-        margin-bottom: 24px;
-    }
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
 
-    .client-page-heading h1 {
-        font-size: 1.8rem;
-        font-weight: 700;
-        margin: 0 0 5px;
-    }
+    // Reopen modal if Laravel validation returns errors.
+    @if ($errors->any())
+        const clientModalElement = document.getElementById('clientModal');
 
-    .client-page-heading p {
-        color: var(--text-muted);
-        margin: 0;
-    }
-
-    .btn-teal {
-        background: var(--accent);
-        border: 1px solid var(--accent);
-        color: #071411;
-        font-weight: 600;
-        border-radius: 8px;
-        padding: 9px 15px;
-    }
-
-    .btn-teal:hover {
-        background: var(--accent-light);
-        border-color: var(--accent-light);
-        color: #071411;
-    }
-
-    .client-filter-form .form-label {
-        color: var(--text-secondary);
-        font-size: 0.8rem;
-        font-weight: 600;
-    }
-
-    .client-filter-form .form-control,
-    .client-filter-form .form-select {
-        background-color: var(--bg-elevated);
-        border-color: var(--border-strong);
-        color: var(--text-primary);
-    }
-
-    .client-filter-form .form-control::placeholder {
-        color: var(--text-muted);
-    }
-
-    .client-filter-form .form-control:focus,
-    .client-filter-form .form-select:focus {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-
-    .client-table {
-        --bs-table-bg: transparent;
-        --bs-table-color: var(--text-secondary);
-        --bs-table-border-color: var(--border-subtle);
-        --bs-table-hover-bg: var(--bg-hover);
-        --bs-table-hover-color: var(--text-primary);
-        margin-bottom: 0;
-    }
-
-    .client-table thead th {
-        background: var(--bg-elevated);
-        color: var(--text-primary);
-        font-size: 0.78rem;
-        font-weight: 600;
-        white-space: nowrap;
-        padding: 13px 12px;
-        border-bottom: 1px solid var(--border-strong);
-    }
-
-    .client-table tbody td {
-        padding: 13px 12px;
-        font-size: 0.82rem;
-    }
-
-    .modal-content {
-        background: var(--bg-surface);
-        color: var(--text-primary);
-        border: 1px solid var(--border-strong);
-        border-radius: var(--radius);
-    }
-
-    .modal-header,
-    .modal-footer {
-        border-color: var(--border-subtle);
-    }
-
-    .modal-header .btn-close {
-        filter: invert(1);
-    }
-
-    @media (max-width: 768px) {
-        .client-page-heading {
-            align-items: flex-start;
-            flex-direction: column;
+        if (clientModalElement && window.bootstrap) {
+            const clientModal = bootstrap.Modal.getOrCreateInstance(clientModalElement);
+            clientModal.show();
         }
-    }
-</style>
+    @endif
+
+});
+</script>
 @endpush
