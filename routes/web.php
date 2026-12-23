@@ -7,7 +7,7 @@ use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\PurchaseOrderController;
-
+use App\Http\Controllers\CustomerBillingController;
 
 /*
 |--------------------------------------------------------------------------
@@ -41,16 +41,16 @@ Route::middleware('auth')->group(function () {
         return view('dashboard');
     })->name('dashboard');
 
-    // Project Management
-    Route::get('/project-management', [ProjectController::class, 'index'])->name('projects.dashboard');
-    // Project Registration
-    Route::get('/project-management/create', [ProjectController::class, 'create'])->name('projects.create');
-    Route::post('/project-management', [ProjectController::class, 'store'])->name('projects.store');
-    Route::get('/project-management/{project}/edit', [ProjectController::class, 'edit']) ->name('projects.edit');
-
-    Route::put('/project-management/{project}', [ProjectController::class, 'update'])->name('projects.update');
-
-    Route::delete('/project-management/{project}', [ProjectController::class, 'destroy'])->name('projects.destroy');
+    // Project Management (full resource under /project-management, named projects.*)
+    Route::prefix('project-management')->name('projects.')->group(function () {
+        Route::get('/', [ProjectController::class, 'index'])->name('index');
+        Route::get('/create', [ProjectController::class, 'create'])->name('create');
+        Route::post('/', [ProjectController::class, 'store'])->name('store');
+        Route::get('/{project}', [ProjectController::class, 'show'])->name('show');
+        Route::get('/{project}/edit', [ProjectController::class, 'edit'])->name('edit');
+        Route::put('/{project}', [ProjectController::class, 'update'])->name('update');
+        Route::delete('/{project}', [ProjectController::class, 'destroy'])->name('destroy');
+    });
 
     // Client Management
     Route::get('/clients',           [ClientController::class, 'index'])  ->name('client.index');
@@ -67,19 +67,28 @@ Route::middleware('auth')->group(function () {
 
     // Supplier Management
     Route::prefix('suppliers')->name('supplier.')->group(function () {
-    Route::get('/', [SupplierController::class, 'index'])->name('index');
-    Route::get('/create', [SupplierController::class, 'create'])->name('create');
-    Route::post('/', [SupplierController::class, 'store'])->name('store');
+        Route::get('/', [SupplierController::class, 'index'])->name('index');
+        Route::get('/create', [SupplierController::class, 'create'])->name('create');
+        Route::post('/', [SupplierController::class, 'store'])->name('store');
+        Route::get('/{supplier}', [SupplierController::class, 'show'])->name('show');
+        Route::get('/{supplier}/edit', [SupplierController::class, 'edit'])->name('edit');
+        Route::put('/{supplier}', [SupplierController::class, 'update'])->name('update');
+        Route::delete('/{supplier}', [SupplierController::class, 'destroy'])->name('destroy');
+    });
 
-    Route::get('/{supplier}', [SupplierController::class, 'show'])->name('show');
-    Route::get('/{supplier}/edit', [SupplierController::class, 'edit'])->name('edit');
-
-    Route::put('/{supplier}', [SupplierController::class, 'update'])->name('update');
-    Route::delete('/{supplier}', [SupplierController::class, 'destroy'])->name('destroy');
-});
+    // Purchase Orders
+    Route::resource('purchase-orders', PurchaseOrderController::class);
 
     // Logout
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 });
 
-Route::resource('purchase-orders', PurchaseOrderController::class);
+Route::prefix('customer-billing')->name('customer-billing.')->group(function () {
+    Route::get('/', [CustomerBillingController::class, 'index'])->name('index');
+    Route::post('/', [CustomerBillingController::class, 'store'])->name('store');
+    Route::get('/{invoice}', [CustomerBillingController::class, 'show'])->name('show');
+    Route::get('/{invoice}/edit', [CustomerBillingController::class, 'edit'])->name('edit');
+    Route::put('/{invoice}', [CustomerBillingController::class, 'update'])->name('update');
+    Route::delete('/{invoice}', [CustomerBillingController::class, 'destroy'])->name('destroy');
+    Route::get('/{invoice}/pdf', [CustomerBillingController::class, 'downloadPdf'])->name('pdf');
+});
