@@ -299,14 +299,6 @@
                                     <i class="bi bi-inbox"></i>
                                     <h4>No clients found</h4>
                                     <p>Add a client or change your search filters.</p>
-
-                                    <button type="button"
-                                            class="client-add-btn"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#clientModal">
-                                        <i class="bi bi-plus-lg"></i>
-                                        Add Client
-                                    </button>
                                 </div>
                             </td>
                         </tr>

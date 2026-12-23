@@ -1,265 +1,285 @@
-
 @extends('layouts.app')
 
-@section('title', 'Customer Billing')
+@section('title', 'Client Billing · BuildPro ERP')
+@section('page-title', 'Client Billing')
+@section('page-subtitle', 'Manage invoices and payments for your clients')
+
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/customer-billing.css') }}">
+@endpush
 
 @section('content')
 
-<div class="container-fluid px-0 billing-page">
+<div class="billing-page">
 
-    {{-- Page Heading --}}
-    <div class="billing-heading">
-        <div>
-            <h1>Customer Billing</h1>
-            <p>Manage customer invoices, project bills and payments.</p>
+    @if (session('success'))
+        <div class="billing-alert billing-alert-success">
+            <i class="bi bi-check-circle-fill"></i> {{ session('success') }}
         </div>
+    @endif
 
-        <a href="#" class="btn btn-teal">
-            <i class="bi bi-plus-lg"></i> Create Invoice
-        </a>
-    </div>
-
-    {{-- Summary Cards --}}
-    <div class="stat-grid">
-
-        <div class="stat-card">
-            <div class="stat-icon bg-indigo">
-                <i class="bi bi-receipt"></i>
-            </div>
-            <div class="stat-body">
-                <span class="stat-label">Total Billed</span>
-                <h3 class="stat-value">₹0.00</h3>
-            </div>
+    <section class="billing-stats">
+        <div class="billing-stat-card">
+            <div class="billing-stat-icon billing-icon-teal"><i class="bi bi-receipt"></i></div>
+            <div><span>Total Invoices</span><h2>{{ $stats['total'] }}</h2></div>
         </div>
-
-        <div class="stat-card">
-            <div class="stat-icon bg-emerald">
-                <i class="bi bi-cash-stack"></i>
-            </div>
-            <div class="stat-body">
-                <span class="stat-label">Total Received</span>
-                <h3 class="stat-value">₹0.00</h3>
-            </div>
+        <div class="billing-stat-card">
+            <div class="billing-stat-icon billing-icon-green"><i class="bi bi-check-circle"></i></div>
+            <div><span>Paid</span><h2>{{ $stats['paid'] }}</h2></div>
         </div>
-
-        <div class="stat-card">
-            <div class="stat-icon bg-amber">
-                <i class="bi bi-clock-history"></i>
-            </div>
-            <div class="stat-body">
-                <span class="stat-label">Outstanding</span>
-                <h3 class="stat-value">₹0.00</h3>
-            </div>
+        <div class="billing-stat-card">
+            <div class="billing-stat-icon billing-icon-red"><i class="bi bi-clock-history"></i></div>
+            <div><span>Pending / Overdue</span><h2>{{ $stats['pending'] }}</h2></div>
         </div>
-
-        <div class="stat-card">
-            <div class="stat-icon bg-rose">
-                <i class="bi bi-file-earmark-text"></i>
-            </div>
-            <div class="stat-body">
-                <span class="stat-label">Total Invoices</span>
-                <h3 class="stat-value">0</h3>
-            </div>
+        <div class="billing-stat-card">
+            <div class="billing-stat-icon billing-icon-amber"><i class="bi bi-calendar-check"></i></div>
+            <div><span>New (30d)</span><h2>{{ $stats['new'] }}</h2></div>
         </div>
+    </section>
 
-    </div>
-
-    {{-- Invoice List --}}
-    <div class="panel">
-
-        <div class="panel-head">
+    <section class="billing-panel">
+        <div class="billing-panel-header">
             <div>
-                <h3>Customer Invoices</h3>
-                <p>Track invoices, payments and outstanding balances.</p>
+                <h3>Client Billing Records</h3>
+                <p>{{ $invoices->total() }} invoices</p>
             </div>
+            <button type="button" class="billing-add-btn"
+                    data-bs-toggle="modal" data-bs-target="#billingModal">
+                <i class="bi bi-plus-lg"></i> Add Invoice
+            </button>
         </div>
 
-        {{-- Search and Filter --}}
-        <form method="GET" class="billing-filter-form">
-
-            <div class="row g-3">
-
-                <div class="col-lg-9">
-                    <label class="form-label">Search Invoices</label>
-                    <div class="input-group">
-                        <input
-                            type="text"
-                            name="search"
-                            class="form-control"
-                            placeholder="Search invoice or customer..."
-                            value="{{ request('search') }}">
-
-                        <button type="submit" class="btn btn-teal">
-                            <i class="bi bi-search"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="col-lg-3">
-                    <label class="form-label">Invoice Status</label>
-                    <select name="status" class="form-select">
-                        <option value="">All Status</option>
-                        <option value="Paid" {{ request('status') == 'Paid' ? 'selected' : '' }}>Paid</option>
-                        <option value="Pending" {{ request('status') == 'Pending' ? 'selected' : '' }}>Pending</option>
-                        <option value="Overdue" {{ request('status') == 'Overdue' ? 'selected' : '' }}>Overdue</option>
-                    </select>
-                </div>
-
+        <form method="GET" action="{{ route('customer-billing.index') }}" class="billing-toolbar">
+            <div class="billing-search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" name="search" value="{{ request('search') }}"
+                       placeholder="Search invoice, client...">
             </div>
 
+            <select name="status" class="billing-filter">
+                <option value="">All Status</option>
+                @foreach (['Paid','Pending','Overdue','Cancelled'] as $st)
+                    <option value="{{ $st }}" @selected(request('status') === $st)>{{ $st }}</option>
+                @endforeach
+            </select>
+
+            <button type="submit" class="billing-filter-btn">
+                <i class="bi bi-funnel"></i> Filter
+            </button>
+
+            @if (request()->hasAny(['search', 'status']))
+                <a href="{{ route('customer-billing.index') }}" class="billing-reset-btn">Reset</a>
+            @endif
         </form>
 
-        {{-- Invoice Table --}}
-        <div class="table-responsive mt-4">
-
-            <table class="table table-dark table-hover align-middle billing-table">
-
+        <div class="billing-table-wrap">
+            <table class="billing-table">
                 <thead>
                     <tr>
-                        <th>Invoice No.</th>
-                        <th>Customer</th>
-                        <th>Project</th>
+                        <th>Invoice</th>
+                        <th>Client</th>
                         <th>Invoice Date</th>
                         <th>Due Date</th>
                         <th>Amount</th>
-                        <th>Received</th>
-                        <th>Balance</th>
                         <th>Status</th>
-                        <th>Actions</th>
+                        <th class="text-end">Actions</th>
                     </tr>
                 </thead>
-
                 <tbody>
-                    <tr>
-                        <td colspan="10" class="text-center py-5 text-secondary">
-                            <i class="bi bi-receipt fs-2 d-block mb-2"></i>
-                            No invoices found. Create your first invoice.
-                        </td>
-                    </tr>
+                    @forelse ($invoices as $invoice)
+                        <tr>
+                            <td>
+                                <div class="billing-name-cell">
+                                    <div class="billing-avatar">{{ strtoupper(substr($invoice->invoice_number, 0, 2)) }}</div>
+                                    <div><strong>{{ $invoice->invoice_number }}</strong></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="billing-contact-cell">
+                                    <span><i class="bi bi-person"></i> {{ $invoice->client->name ?? '—' }}</span>
+                                    @if ($invoice->client && $invoice->client->company_name)
+                                        <span><i class="bi bi-building"></i> {{ $invoice->client->company_name }}</span>
+                                    @endif
+                                </div>
+                            </td>
+                            <td>{{ $invoice->invoice_date?->format('d M Y') ?? '—' }}</td>
+                            <td>{{ $invoice->due_date?->format('d M Y') ?? '—' }}</td>
+                            <td><strong>₹ {{ number_format($invoice->amount, 2) }}</strong></td>
+                            <td>
+                                @php
+                                    $cls = match($invoice->status) {
+                                        'Paid'      => 'status-active',
+                                        'Pending'   => 'status-pending',
+                                        'Overdue'   => 'status-inactive',
+                                        'Cancelled' => 'status-inactive',
+                                        default     => 'status-pending',
+                                    };
+                                @endphp
+                                <span class="billing-status {{ $cls }}"><span></span> {{ $invoice->status }}</span>
+                            </td>
+                            <td>
+                                <div class="billing-actions">
+                                    <a href="{{ route('customer-billing.show', $invoice) }}" class="billing-action-btn" title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ route('customer-billing.pdf', $invoice) }}" class="billing-action-btn" title="Download PDF">
+                                        <i class="bi bi-file-earmark-pdf"></i>
+                                    </a>
+                                    <a href="{{ route('customer-billing.edit', $invoice) }}" class="billing-action-btn" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="POST" action="{{ route('customer-billing.destroy', $invoice) }}"
+                                          onsubmit="return confirm('Delete this invoice?');">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="billing-action-btn billing-delete-btn" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7">
+                                <div class="billing-empty-state">
+                                    <i class="bi bi-receipt"></i>
+                                    <h4>No invoices found</h4>
+                                    <p>Add an invoice or change your search filters.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforelse
                 </tbody>
-
             </table>
-
         </div>
 
-    </div>
+        @if ($invoices->hasPages())
+            <div class="billing-pagination">{{ $invoices->withQueryString()->links() }}</div>
+        @endif
+    </section>
+</div>
 
+{{-- Add Invoice Modal --}}
+<div class="modal fade billing-modal" id="billingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title"><i class="bi bi-receipt"></i> Add New Invoice</h5>
+                    <p>Enter invoice details, items and totals.</p>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <form method="POST" action="{{ route('customer-billing.store') }}">
+                @csrf
+                <div class="modal-body">
+                    @if ($errors->any())
+                        <div class="billing-validation-alert">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <div>
+                                <strong>Please check the following:</strong>
+                                <ul>
+                                    @foreach ($errors->all() as $error) <li>{{ $error }}</li> @endforeach
+                                </ul>
+                            </div>
+                        </div>
+                    @endif
+
+                    @include('customer-billing._form', ['invoice' => null, 'clients' => $clients])
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 @endsection
 
-@push('styles')
-<style>
-    .billing-page {
-        width: 100%;
-    }
-
-    .billing-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 16px;
-        margin-bottom: 24px;
-    }
-
-    .billing-heading h1 {
-        font-size: 1.8rem;
-        font-weight: 700;
-        margin: 0 0 5px;
-    }
-
-    .billing-heading p {
-        color: var(--text-muted);
-        margin: 0;
-    }
-
-    .billing-page .stat-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        margin-bottom: 24px;
-    }
-
-    .billing-page .stat-card {
-        min-width: 0;
-    }
-
-    .billing-filter-form .form-label {
-        color: var(--text-secondary);
-        font-size: 0.8rem;
-        font-weight: 600;
-    }
-
-    .billing-filter-form .form-control,
-    .billing-filter-form .form-select {
-        background: var(--bg-elevated);
-        border: 1px solid var(--border-strong);
-        color: var(--text-primary);
-    }
-
-    .billing-filter-form .form-control::placeholder {
-        color: var(--text-muted);
-    }
-
-    .billing-filter-form .form-control:focus,
-    .billing-filter-form .form-select:focus {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-
-    .billing-table {
-        --bs-table-bg: transparent;
-        --bs-table-color: var(--text-secondary);
-        --bs-table-border-color: var(--border-subtle);
-        --bs-table-hover-bg: var(--bg-hover);
-        --bs-table-hover-color: var(--text-primary);
-        min-width: 1000px;
-        margin-bottom: 0;
-    }
-
-    .billing-table thead th {
-        background: var(--bg-elevated);
-        color: var(--text-primary);
-        font-size: 0.78rem;
-        font-weight: 600;
-        white-space: nowrap;
-        padding: 13px 12px;
-    }
-
-    .billing-table tbody td {
-        padding: 14px 12px;
-        font-size: 0.82rem;
-    }
-
-    .billing-page .btn-teal {
-        background: var(--accent);
-        border: 1px solid var(--accent);
-        color: #071411;
-        font-weight: 600;
-        border-radius: 8px;
-        padding: 9px 15px;
-        white-space: nowrap;
-    }
-
-    .billing-page .btn-teal:hover {
-        background: var(--accent-light);
-        border-color: var(--accent-light);
-        color: #071411;
-    }
-
-    @media (max-width: 1200px) {
-        .billing-page .stat-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    @if ($errors->any())
+        const modalEl = document.getElementById('billingModal');
+        if (modalEl && window.bootstrap) {
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
         }
-    }
+    @endif
 
-    @media (max-width: 576px) {
-        .billing-page .stat-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .billing-heading {
-            align-items: flex-start;
-            flex-direction: column;
-        }
+    const modalEl = document.getElementById('billingModal');
+    if (modalEl) {
+        modalEl.addEventListener('show.bs.modal', function () {
+            const tbody = modalEl.querySelector('[data-items-table] tbody');
+            if (tbody && tbody.children.length === 0) {
+                invAddRow(null);
+            }
+        });
     }
-</style>
+});
+
+function invAddRow(triggerEl) {
+    const form = triggerEl ? triggerEl.closest('form') : document.querySelector('#billingModal form');
+    const tbody = form.querySelector('[data-items-table] tbody');
+    const i = tbody.children.length;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+        <td><input type="text" name="items[${i}][item_name]" class="billing-input" required></td>
+        <td><input type="text" name="items[${i}][description]" class="billing-input"></td>
+        <td><input type="number" step="0.01" min="0.01" name="items[${i}][quantity]" class="billing-input inv-qty" value="1" oninput="invRecalc(this)" required></td>
+        <td><input type="number" step="0.01" min="0" name="items[${i}][unit_price]" class="billing-input inv-price" value="0" oninput="invRecalc(this)" required></td>
+        <td class="inv-row-total">₹ 0.00</td>
+        <td><button type="button" class="billing-action-btn billing-delete-btn" onclick="invRemoveRow(this)"><i class="bi bi-x-lg"></i></button></td>
+    `;
+    tbody.appendChild(tr);
+    invRecalc(tr.querySelector('.inv-qty'));
+}
+
+function invRemoveRow(btn) {
+    const tr = btn.closest('tr');
+    const tbody = tr.parentElement;
+    if (tbody.children.length > 1) {
+        tr.remove();
+        Array.from(tbody.children).forEach((row, idx) => {
+            row.querySelectorAll('input').forEach(inp => {
+                inp.name = inp.name.replace(/items\[\d+\]/, `items[${idx}]`);
+            });
+        });
+        invRecalc(btn);
+    } else {
+        tr.querySelectorAll('input').forEach(i => i.value = '');
+        invRecalc(btn);
+    }
+}
+
+function invRecalc(el) {
+    if (!el) return;
+    const form = el.closest('form');
+    if (!form) return;
+
+    let subtotal = 0;
+    form.querySelectorAll('[data-items-table] tbody tr').forEach(tr => {
+        const qty = parseFloat(tr.querySelector('.inv-qty')?.value) || 0;
+        const price = parseFloat(tr.querySelector('.inv-price')?.value) || 0;
+        const total = qty * price;
+        const cell = tr.querySelector('.inv-row-total');
+        if (cell) cell.textContent = '₹ ' + total.toFixed(2);
+        subtotal += total;
+    });
+
+    const discount = parseFloat(form.querySelector('input[name="discount"]')?.value) || 0;
+    const taxRate  = parseFloat(form.querySelector('input[name="tax_rate"]')?.value) || 0;
+    const taxable  = Math.max(subtotal - discount, 0);
+    const taxAmt   = taxable * taxRate / 100;
+    const grand    = taxable + taxAmt;
+
+    const subEl = form.querySelector('[data-subtotal]');
+    const taxEl = form.querySelector('[data-tax]');
+    const grandEl = form.querySelector('[data-grand]');
+    if (subEl) subEl.textContent = '₹ ' + subtotal.toFixed(2);
+    if (taxEl) taxEl.textContent = '₹ ' + taxAmt.toFixed(2);
+    if (grandEl) grandEl.textContent = '₹ ' + grand.toFixed(2);
+}
+
+document.addEventListener('DOMContentLoaded', () => invRecalc(document.querySelector('#billingModal .inv-qty')));
+</script>
 @endpush

@@ -24,58 +24,62 @@
         <span class="nav-section">Operations</span>
 
         {{-- Master Management --}}
-        <a class="nav-link {{ request()->is('client*') ? 'active' : '' }}"
+        @php
+            $masterOpen = request()->is('client*') || request()->is('customer-billing*');
+        @endphp
+        <a class="nav-link {{ $masterOpen ? 'active' : '' }}"
             data-sidebar-toggle href="#masterMgmt"
-            role="button" aria-expanded="{{ request()->is('client*') ? 'true' : 'false' }}"
+            role="button" aria-expanded="{{ $masterOpen ? 'true' : 'false' }}"
             aria-controls="masterMgmt">
             <i class="bi bi-people"></i>
             <span>Master Management</span>
-            <i class="bi bi-chevron-down nav-arrow"></i>
+            <i class="bi bi-chevron-down nav-arrow {{ $masterOpen ? 'rotated' : '' }}"></i>
         </a>
-        <div class="collapse nav-submenu {{ request()->is('client*') ? 'show' : '' }}" id="masterMgmt">
+        <div class="collapse nav-submenu {{ $masterOpen ? 'show' : '' }}" id="masterMgmt">
             <a href="{{ route('client.index') }}" class="nav-link {{ request()->is('client*') ? 'active' : '' }}">
                 <i class="bi bi-person-lines-fill"></i>
                 <span>Client Management</span>
             </a>
+            <a href="{{ route('customer-billing.index') }}"
+                class="nav-link {{ request()->is('customer-billing*') ? 'active' : '' }}">
+                <i class="bi bi-receipt"></i>
+                <span>Client Billing</span>
+            </a>
         </div>
 
         {{-- Project Management --}}
-        <a class="nav-link" data-sidebar-toggle href="#projectMgmt" role="button"
-            aria-expanded="false" aria-controls="projectMgmt">
+        @php $projectOpen = request()->is('project-management*'); @endphp
+        <a class="nav-link {{ $projectOpen ? 'active' : '' }}" data-sidebar-toggle href="#projectMgmt" role="button"
+            aria-expanded="{{ $projectOpen ? 'true' : 'false' }}" aria-controls="projectMgmt">
             <i class="bi bi-building"></i>
             <span>Project Management</span>
-            <i class="bi bi-chevron-down nav-arrow"></i>
+            <i class="bi bi-chevron-down nav-arrow {{ $projectOpen ? 'rotated' : '' }}"></i>
         </a>
 
-        <div class="collapse nav-submenu" id="projectMgmt">
-        {{-- Projects--}}
-        <a href="{{ route('projects.dashboard') }}" class="nav-link"><i class="bi bi-kanban"></i><span>Projects</span></a>
-
-        {{-- Teams --}}
-        <a href="#" class="nav-link"><i class="bi bi-people-fill"></i><span>Teams</span></a>
+        <div class="collapse nav-submenu {{ $projectOpen ? 'show' : '' }}" id="projectMgmt">
+            <a href="{{ route('projects.index') }}" class="nav-link {{ request()->is('project-management*') ? 'active' : '' }}">
+                <i class="bi bi-diagram-3"></i>
+                <span>Projects</span>
+            </a>
         </div>
 
-        {{-- Customer Billing --}}
-        <a href="{{ route('customer-billing.index') }}"
-            class="nav-link {{ request()->is('customer-billing*') ? 'active' : '' }}">
-            <i class="bi bi-receipt"></i>
-            <span>Customer Billing</span>
-        </a>
-
         {{-- Purchase Management --}}
-        <a class="nav-link" data-sidebar-toggle href="#purchaseMgmt" role="button"
-            aria-expanded="false" aria-controls="purchaseMgmt">
+        @php $purchaseOpen = request()->is('purchase-orders*') || request()->is('suppliers*') || request()->is('supplier*'); @endphp
+        <a class="nav-link {{ $purchaseOpen ? 'active' : '' }}" data-sidebar-toggle href="#purchaseMgmt" role="button"
+            aria-expanded="{{ $purchaseOpen ? 'true' : 'false' }}" aria-controls="purchaseMgmt">
             <i class="bi bi-cart"></i>
             <span>Purchase Management</span>
-            <i class="bi bi-chevron-down nav-arrow"></i>
+            <i class="bi bi-chevron-down nav-arrow {{ $purchaseOpen ? 'rotated' : '' }}"></i>
         </a>
-        <div class="collapse nav-submenu" id="purchaseMgmt">
-            <a href="{{ route('purchase-orders.index') }}" class="nav-link">
-    <i class="bi bi-file-earmark-text"></i> Purchase Orders
-</a>
+        <div class="collapse nav-submenu {{ $purchaseOpen ? 'show' : '' }}" id="purchaseMgmt">
+            <a href="{{ route('purchase-orders.index') }}" class="nav-link {{ request()->is('purchase-orders*') ? 'active' : '' }}">
+                <i class="bi bi-file-earmark-text"></i>
+                <span>Purchase Orders</span>
+            </a>
             <a href="{{ route('supplier.index') }}" class="nav-link {{ request()->is('supplier*') ? 'active' : '' }}">
-            <i class="bi bi-truck"></i><span>Suppliers</span>
-        </a>
+                <i class="bi bi-truck"></i>
+                <span>Suppliers</span>
+            </a>
         </div>
 
         {{-- Inventory & Transfer --}}
@@ -89,9 +93,6 @@
             <a href="#" class="nav-link"><i class="bi bi-boxes"></i><span>Stock</span></a>
             <a href="#" class="nav-link"><i class="bi bi-arrow-left-right"></i><span>Transfers</span></a>
         </div>
-
-
-
 
         {{-- Expenses & Accounts --}}
         <a class="nav-link" data-sidebar-toggle href="#financeMgmt" role="button"
