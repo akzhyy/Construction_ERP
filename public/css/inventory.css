@@ -1,0 +1,362 @@
+/* =========================================
+   BUILTPRO ERP - INVENTORY MANAGEMENT
+========================================= */
+
+.inventory-page {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 10px 0 25px;
+}
+
+/* =========================================
+   COMPACT INVENTORY STATUS CARDS
+========================================= */
+
+.inventory-page .items-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.inventory-page .stat-card {
+    min-height: 65px;
+    padding: 8px 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: 11px;
+    border: 1px solid var(--border-color);
+    transition: all 0.2s ease;
+}
+
+.inventory-page .stat-card:hover {
+    transform: translateY(-2px);
+    border-color: #14b8a6;
+    box-shadow: 0 4px 12px rgba(20, 184, 166, 0.07);
+}
+
+/* Stat Icon */
+
+.inventory-page .stat-icon {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+/* Stat Number */
+
+.inventory-page .stat-card h3 {
+    color: #f1f5f9;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0 0 2px;
+}
+
+/* Stat Label */
+
+.inventory-page .stat-card p {
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 500;
+    margin: 0;
+}
+
+/* ---------- Toolbar ---------- */
+.inventory-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.inventory-search-box {
+    position: relative;
+    flex: 1 1 260px;
+    min-width: 220px;
+}
+
+.inventory-search-box i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.inventory-search-box input {
+    width: 100%;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 9px;
+    padding: 9px 12px 9px 34px;
+    color: var(--text-primary);
+    font-size: 0.84rem;
+    outline: none;
+}
+
+.inventory-search-box input::placeholder {
+    color: var(--text-muted);
+}
+
+.inventory-search-box input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.inventory-filter {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 9px;
+    padding: 9px 12px;
+    color: var(--text-primary);
+    font-size: 0.84rem;
+    outline: none;
+    cursor: pointer;
+}
+
+.inventory-filter:focus {
+    border-color: var(--accent);
+}
+
+.inventory-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 9px;
+    padding: 9px 14px;
+    color: var(--text-secondary);
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.inventory-filter-btn:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.inventory-reset-btn {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 9px 6px;
+}
+
+.inventory-reset-btn:hover {
+    color: var(--text-primary);
+}
+
+
+
+
+
+/* =========================================
+   INVENTORY PANEL
+========================================= */
+
+.inventory-page .items-panel {
+    margin-top: 0;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.inventory-page .items-panel-header {
+    min-height: 74px;
+    padding: 17px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.inventory-page .items-panel-header h5 {
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 5px;
+}
+
+.inventory-page .items-panel-header p {
+    color: var(--text-muted);
+    font-size: 11px;
+    margin: 0;
+}
+
+/* =========================================
+   ADD ITEM BUTTON
+========================================= */
+
+.inventory-page .btn-add-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 10px;
+    background: #14b8a6;
+    color: #071a19;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.inventory-page .btn-add-item:hover {
+    background: #0d9488;
+    color: #fff;
+}
+
+/* =========================================
+   TABLE CONTAINER
+========================================= */
+
+.inventory-page .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+/* =========================================
+   INVENTORY TABLE
+========================================= */
+
+.inventory-page .items-table {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    color: var(--text-primary);
+}
+
+.inventory-page .items-table thead th {
+    padding: 13px 20px;
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    background: rgba(255, 255, 255, 0.015);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.inventory-page .items-table tbody td {
+    padding: 13px 20px;
+    color: var(--text-primary);
+    font-size: 12px;
+    vertical-align: middle;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.inventory-page .items-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.inventory-page .items-table tbody tr:hover {
+    background: rgba(20, 184, 166, 0.035);
+}
+
+/* =========================================
+   STOCK STATUS BADGES
+========================================= */
+
+.inventory-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.inventory-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.inventory-status.available {
+    color: #2dd4a0;
+    background: rgba(45, 212, 160, 0.12);
+}
+
+.inventory-status.low {
+    color: #f0b44d;
+    background: rgba(240, 180, 77, 0.12);
+}
+
+.inventory-status.out {
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.12);
+}
+
+/* =========================================
+   PAGINATION
+========================================= */
+
+.inventory-pagination {
+    padding: 13px 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 992px) {
+
+    .inventory-page .items-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 576px) {
+
+    .inventory-page .items-stats {
+        grid-template-columns: 1fr;
+        gap: 9px;
+    }
+
+    .inventory-page .stat-card {
+        min-height: 68px;
+    }
+
+    .inventory-page .items-panel-header {
+        padding: 15px;
+        gap: 10px;
+    }
+
+    .inventory-page .btn-add-item {
+        padding: 9px 11px;
+        font-size: 11px;
+    }
+
+    .inventory-page .items-table th,
+    .inventory-page .items-table td {
+        padding: 12px;
+    }
+
+    .inventory-pagination {
+        padding: 12px;
+    }
+
+}

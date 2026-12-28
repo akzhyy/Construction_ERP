@@ -1,0 +1,197 @@
+/* =========================================
+   BUILTPRO ERP - STOCK LEDGER
+========================================= */
+
+.stock-ledger-page {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 10px 0 35px;
+}
+
+.ledger-header,
+.ledger-table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.ledger-header h4 {
+    color: var(--text-primary);
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.ledger-header p,
+.ledger-table-heading p {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+.ledger-back-btn {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.ledger-back-btn:hover {
+    color: var(--accent-color);
+}
+
+.ledger-filter-panel {
+    padding: 22px;
+    margin-bottom: 22px;
+}
+
+.ledger-panel-heading h5,
+.ledger-table-heading h5 {
+    color: var(--text-primary);
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+.ledger-panel-heading i {
+    color: var(--accent-color);
+    margin-right: 7px;
+}
+
+.ledger-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.ledger-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ledger-filter-group label {
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.ledger-filter-group input,
+.ledger-filter-group select {
+    width: 100%;
+    background: var(--bg-base);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 7px;
+    padding: 10px 12px;
+    font-size: 12px;
+    outline: none;
+}
+
+.ledger-filter-group input:focus,
+.ledger-filter-group select:focus {
+    border-color: var(--accent-color);
+}
+
+.ledger-filter-group select option {
+    background: var(--bg-surface);
+}
+
+.ledger-filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.ledger-reset-btn,
+.ledger-filter-btn {
+    padding: 10px 17px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.ledger-reset-btn {
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.ledger-filter-btn {
+    background: var(--accent-color);
+    color: #071412;
+    border: none;
+    cursor: pointer;
+}
+
+.ledger-table-panel {
+    padding: 22px;
+}
+
+.ledger-table-heading {
+    margin-bottom: 15px;
+}
+
+.ledger-table-heading h5 {
+    margin-bottom: 5px;
+}
+
+.ledger-type {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ledger-type.in {
+    color: #2dd4a0;
+    background: rgba(45, 212, 160, 0.12);
+}
+
+.ledger-type.out {
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.12);
+}
+
+.ledger-type.adjustment {
+    color: #f0b44d;
+    background: rgba(240, 180, 77, 0.12);
+}
+
+.ledger-quantity {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.quantity-in {
+    color: #2dd4a0;
+}
+
+.quantity-out {
+    color: #f87171;
+}
+
+.ledger-pagination {
+    padding-top: 18px;
+}
+
+@media (max-width: 900px) {
+    .ledger-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .ledger-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ledger-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+}

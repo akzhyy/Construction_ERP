@@ -1,0 +1,17 @@
+/* =========================================
+   BUILTPRO ERP - WAREHOUSE MANAGEMENT
+========================================= */
+
+.warehouses-page {
+    max-width: 1350px;
+    margin: 0 auto;
+    padding: 10px 0 35px;
+}
+
+.warehouses-page .items-stats {
+    margin-bottom: 24px;
+}
+
+.warehouses-page .items-panel {
+    margin-top: 20px;
+}
