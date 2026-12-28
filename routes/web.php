@@ -8,6 +8,14 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\CustomerBillingController;
+use App\Http\Controllers\ItemCategoryController;
+use App\Http\Controllers\ItemController;
+use App\Http\Controllers\WarehouseController;
+use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\StockInController;
+use App\Http\Controllers\StockOutController;
+use App\Http\Controllers\StockLedgerController;
+use App\Http\Controllers\StockTransferController;
 
 /*
 |--------------------------------------------------------------------------
@@ -78,6 +86,50 @@ Route::middleware('auth')->group(function () {
 
     // Purchase Orders
     Route::resource('purchase-orders', PurchaseOrderController::class);
+
+    // Item Categories
+    Route::resource('item-categories', ItemCategoryController::class);
+
+    // Item Management
+    Route::resource('items', ItemController::class);
+
+    // Warehouse Management
+    Route::resource('warehouses', WarehouseController::class);
+
+    // Inventory Management
+    Route::get('/inventory', [InventoryController::class, 'index'])
+    ->name('inventory.index');
+
+    // Stock In Management
+    Route::get('/stock-in/create', [StockInController::class, 'create'])
+    ->name('stock-in.create');
+
+    Route::post('/stock-in', [StockInController::class, 'store'])
+    ->name('stock-in.store');
+
+    // Stock Out Management
+    Route::get('/stock-out/available-items/{warehouseId}',
+       [StockOutController::class, 'availableItems']
+        )->name('stock-out.available-items');
+
+    Route::get('/stock-out/create', [StockOutController::class, 'create'])
+    ->name('stock-out.create');
+
+    Route::post('/stock-out', [StockOutController::class, 'store'])
+    ->name('stock-out.store');
+
+    // Stock Ledger
+    Route::get('/stock-ledger', [StockLedgerController::class, 'index'])
+    ->name('stock-ledger.index');
+
+    // Stock Transfer Management
+    Route::get('/stock-transfers/create', [StockTransferController::class, 'create'])
+    ->name('stock-transfers.create');
+
+    Route::post('/stock-transfers', [StockTransferController::class, 'store'])
+    ->name('stock-transfers.store');
+
+    
 
     // Logout
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
