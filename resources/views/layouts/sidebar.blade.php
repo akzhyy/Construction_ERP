@@ -82,17 +82,134 @@
             </a>
         </div>
 
+ 
         {{-- Inventory & Transfer --}}
-        <a class="nav-link" data-sidebar-toggle href="#inventoryMgmt" role="button"
-            aria-expanded="false" aria-controls="inventoryMgmt">
-            <i class="bi bi-box-seam"></i>
-            <span>Inventory &amp; Transfer</span>
-            <i class="bi bi-chevron-down nav-arrow"></i>
+
+            @php
+                $inventoryOpen = request()->routeIs(
+                'inventory.*',
+                'items.*',
+                'item-categories.*',
+                'warehouses.*',
+                'stock-in.*',
+                'stock-out.*',
+                'stock-transfers.*',
+                'stock-ledger.*'
+                );
+
+                $itemManagementOpen = request()->routeIs(
+                'items.*',
+                'item-categories.*'
+                );
+
+                $stockTransactionsOpen = request()->routeIs(
+                 'stock-in.*',
+                 'stock-out.*',
+                 'stock-transfers.*'
+                );
+            @endphp
+
+        <a class="nav-link {{ $inventoryOpen ? 'active' : '' }}"
+           data-sidebar-toggle
+           href="#inventoryMgmt"
+           role="button"
+           aria-expanded="{{ $inventoryOpen ? 'true' : 'false' }}"
+           aria-controls="inventoryMgmt">
+
+        <i class="bi bi-box-seam"></i><span>Inventory &amp; Transfer</span>
+        <i class="bi bi-chevron-down nav-arrow {{ $inventoryOpen ? 'rotated' : '' }}"></i></a>
+
+        <div class="collapse nav-submenu {{ $inventoryOpen ? 'show' : '' }}"
+            id="inventoryMgmt">
+
+        {{-- 1. Inventory Dashboard --}}
+        <a href="{{ route('inventory.index') }}"
+           class="nav-link {{ request()->routeIs('inventory.index') ? 'active' : '' }}">
+           <i class="bi bi-speedometer2"></i>
+           <span>Inventory Dashboard</span>
         </a>
-        <div class="collapse nav-submenu" id="inventoryMgmt">
-            <a href="#" class="nav-link"><i class="bi bi-boxes"></i><span>Stock</span></a>
-            <a href="#" class="nav-link"><i class="bi bi-arrow-left-right"></i><span>Transfers</span></a>
+
+        {{-- 2. Item Management --}}
+        <a class="nav-link {{ $itemManagementOpen ? 'active' : '' }}"
+           data-sidebar-toggle
+           href="#itemManagement"
+           role="button"
+           aria-expanded="{{ $itemManagementOpen ? 'true' : 'false' }}"
+           aria-controls="itemManagement">
+
+           <i class="bi bi-box"></i>
+           <span>Item Management</span>
+           <i class="bi bi-chevron-down nav-arrow {{ $itemManagementOpen ? 'rotated' : '' }}"></i>
+           </a>
+
+         <div class="collapse nav-submenu {{ $itemManagementOpen ? 'show' : '' }}"
+         id="itemManagement">
+
+        <a href="{{ route('items.index') }}"
+           class="nav-link {{ request()->routeIs('items.*') ? 'active' : '' }}">
+            <i class="bi bi-box-seam"></i>
+            <span>Items</span>
+        </a>
+
+        <a href="{{ route('item-categories.index') }}"
+           class="nav-link {{ request()->routeIs('item-categories.*') ? 'active' : '' }}">
+            <i class="bi bi-grid"></i>
+            <span>Item Categories</span>
+        </a>
+
         </div>
+
+        {{-- 3. Warehouse Management --}}
+        <a href="{{ route('warehouses.index') }}"
+           class="nav-link {{ request()->routeIs('warehouses.*') ? 'active' : '' }}">
+            <i class="bi bi-buildings"></i>
+            <span>Warehouse Management</span>
+         </a>
+
+        {{-- 4. Stock Transactions --}}
+        <a class="nav-link {{ $stockTransactionsOpen ? 'active' : '' }}"
+            data-sidebar-toggle
+            href="#stockTransactions"
+            role="button"
+            aria-expanded="{{ $stockTransactionsOpen ? 'true' : 'false' }}"
+            aria-controls="stockTransactions">
+
+            <i class="bi bi-arrow-left-right"></i>
+            <span>Stock Transactions</span>
+             <i class="bi bi-chevron-down nav-arrow {{ $stockTransactionsOpen ? 'rotated' : '' }}"></i>
+            </a>
+
+              <div class="collapse nav-submenu {{ $stockTransactionsOpen ? 'show' : '' }}"
+              id="stockTransactions">
+
+            <a href="{{ route('stock-in.create') }}"
+               class="nav-link {{ request()->routeIs('stock-in.*') ? 'active' : '' }}">
+               <i class="bi bi-box-arrow-in-down"></i>
+                <span>Stock In</span>
+             </a>
+
+           <a href="{{ route('stock-out.create') }}"
+           class="nav-link {{ request()->routeIs('stock-out.*') ? 'active' : '' }}">
+            <i class="bi bi-box-arrow-up"></i>
+            <span>Stock Out</span>
+           </a>
+
+            <a href="{{ route('stock-transfers.create') }}"
+               class="nav-link {{ request()->routeIs('stock-transfers.*') ? 'active' : '' }}">
+            <i class="bi bi-arrow-left-right"></i>
+            <span>Stock Transfer</span>
+            </a>
+
+        </div>
+
+        {{-- 5. Stock Reports --}}
+        <a href="{{ route('stock-ledger.index') }}"
+            class="nav-link {{ request()->routeIs('stock-ledger.*') ? 'active' : '' }}">
+            <i class="bi bi-journal-text"></i>
+            <span>Stock Reports</span>
+         </a>
+
+         </div>
 
         {{-- Expenses & Accounts --}}
         <a class="nav-link" data-sidebar-toggle href="#financeMgmt" role="button"
@@ -142,36 +259,52 @@
 <script>
     document.addEventListener('DOMContentLoaded', () => {
 
-        // ---- Sidebar dropdowns (vanilla, no Bootstrap dependency) ----
-        document.querySelectorAll('.sidebar-nav [data-sidebar-toggle]').forEach(trigger => {
+            // ---- Sidebar dropdowns (supports nested menus) ----
+            document.querySelectorAll('.sidebar-nav [data-sidebar-toggle]').forEach(trigger => {
+
             trigger.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
+             e.preventDefault();
+             e.stopPropagation();
 
-                const selector = trigger.getAttribute('href');
-                const target = selector ? document.querySelector(selector) : null;
-                if (!target) return;
+             const selector = trigger.getAttribute('href');
+             const target = selector ? document.querySelector(selector) : null;
 
-                const isOpen = target.classList.contains('show');
+             if (!target) return;
 
-                // Close all other submenus
-                document.querySelectorAll('.sidebar-nav .nav-submenu.show').forEach(el => {
-                    if (el !== target) {
-                        el.classList.remove('show');
-                        const parent = el.previousElementSibling;
-                        if (parent) {
-                            parent.setAttribute('aria-expanded', 'false');
-                            parent.querySelector('.nav-arrow')?.classList.remove('rotated');
-                        }
-                    }
-                });
+             const isOpen = target.classList.contains('show');
 
-                // Toggle this one
-                target.classList.toggle('show', !isOpen);
-                trigger.setAttribute('aria-expanded', String(!isOpen));
-                trigger.querySelector('.nav-arrow')?.classList.toggle('rotated', !isOpen);
+            // Close only sibling submenus at the same level.
+            // Do not close parent menus.
+            const parentContainer = trigger.parentElement;
+
+             Array.from(parentContainer.children).forEach(el => {
+             if (
+                el.classList.contains('nav-submenu') &&
+                el !== target
+                ) {
+                el.classList.remove('show');
+
+                const siblingTrigger = el.previousElementSibling;
+
+                if (siblingTrigger) {
+                    siblingTrigger.setAttribute('aria-expanded', 'false');
+                    siblingTrigger.querySelector('.nav-arrow')
+                        ?.classList.remove('rotated');
+                }
+                }
             });
-        });
+
+        // Toggle selected submenu
+        target.classList.toggle('show', !isOpen);
+
+        trigger.setAttribute('aria-expanded', String(!isOpen));
+
+        trigger.querySelector('.nav-arrow')
+            ?.classList.toggle('rotated', !isOpen);
+    });
+
+});
+
 
         // ---- Mobile sidebar toggle ----
         const sidebar = document.getElementById('appSidebar');
