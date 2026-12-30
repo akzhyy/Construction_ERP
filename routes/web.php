@@ -8,7 +8,6 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\CustomerBillingController;
-<<<<<<< Updated upstream
 use App\Http\Controllers\ItemCategoryController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\WarehouseController;
@@ -17,15 +16,10 @@ use App\Http\Controllers\StockInController;
 use App\Http\Controllers\StockOutController;
 use App\Http\Controllers\StockLedgerController;
 use App\Http\Controllers\StockTransferController;
-=======
-use App\Http\Controllers\MilestoneController;
-use App\Http\Controllers\NotificationController;
 
 
->>>>>>> Stashed changes
 
 /*
-|--------------------------------------------------------------------------
 | Root Redirect
 |--------------------------------------------------------------------------
 */
