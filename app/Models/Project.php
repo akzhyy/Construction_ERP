@@ -17,6 +17,10 @@ class Project extends Model
         'end_date',
         'expected_completion_date',
         'budget',
+        'budget',
+        'estimated_cost',
+        'estimated_materials',
+        'estimated_notes',
         'status',
         'description',
         'site_location',
@@ -27,6 +31,8 @@ class Project extends Model
         'end_date'                 => 'date',
         'expected_completion_date' => 'date',
         'budget'                   => 'decimal:2',
+        'estimated_cost'           => 'decimal:2',
+        'estimated_materials'      => 'array',
     ];
 
     protected static function booted(): void

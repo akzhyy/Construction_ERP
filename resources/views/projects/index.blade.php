@@ -101,6 +101,7 @@
                         <th>Manager</th>
                         <th>Location</th>
                         <th>Timeline</th>
+                        <th>Estimated</th>
                         <th>Status</th>
                         <th class="text-end">Actions</th>
                     </tr>
@@ -136,6 +137,13 @@
                                 </div>
                             </td>
                             <td>
+                                @if ($project->estimated_cost)
+                                    <strong>{{ number_format($project->estimated_cost, 2) }}</strong>
+                                @else
+                                    —
+                                @endif
+                            </td>
+                            <td>
                                 @if (in_array($project->status, ['In Progress', 'Completed']))
                                     <span class="project-status status-active"><span></span> {{ $project->status }}</span>
                                 @elseif ($project->status === 'Cancelled')
@@ -164,7 +172,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7">
+                            <td colspan="8">
                                 <div class="project-empty-state">
                                     <i class="bi bi-inbox"></i>
                                     <h4>No projects found</h4>
