@@ -115,16 +115,11 @@
     </div>
 </div>
 
-<<<<<<< Updated upstream
 {{-- 03 APPROXIMATE COST --}}
-=======
-{{-- 03 MILESTONES --}}
->>>>>>> Stashed changes
 <div class="project-form-section">
     <div class="project-section-heading">
         <span class="project-section-number">03</span>
         <div>
-<<<<<<< Updated upstream
             <h6>Approximate Cost</h6>
             <p>Estimated total cost to complete this project</p>
         </div>
@@ -160,85 +155,18 @@
 
     @php
         $materials = old('estimate_items', $prj?->estimated_materials ?? []);
+        if (is_string($materials)) {
+            $materials = json_decode($materials, true) ?: [];
+        }
+        if (empty($materials) || !is_array($materials)) {
+            $materials = [[
+                'material_name' => '',
+                'quantity'      => '',
+                'unit'          => '',
+                'unit_cost'     => '',
+            ]];
+        }
     @endphp
-
-    <style>
-        #estimate-materials-table {
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 0 8px;
-            margin-bottom: 4px;
-        }
-        #estimate-materials-table thead th {
-            background: transparent;
-            color: #94a3b8;
-            font-size: 12px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: .04em;
-            border: none;
-            padding: 4px 8px 8px;
-        }
-        #estimate-materials-table tbody td {
-            background: transparent;
-            border: none;
-            padding: 2px 4px;
-            vertical-align: middle;
-        }
-        #estimate-materials-table .project-input {
-            background: #111827 !important;
-            border: 1px solid #263244 !important;
-            color: #e2e8f0 !important;
-            border-radius: 8px;
-            padding: 8px 12px;
-            width: 100%;
-            font-size: 14px;
-            height: 40px;
-            box-shadow: none !important;
-        }
-        #estimate-materials-table .project-input:focus {
-            border-color: #14b8a6 !important;
-            outline: none;
-            box-shadow: 0 0 0 2px rgba(20, 184, 166, .18) !important;
-        }
-        #estimate-materials-table .project-input[readonly] {
-            background: #0f172a !important;
-            color: #94a3b8 !important;
-            border-color: #1e293b !important;
-        }
-        #estimate-materials-table tfoot th {
-            background: #111827;
-            border-top: 1px solid #263244;
-            border-bottom: 1px solid #263244;
-            padding: 10px 12px;
-            color: #e2e8f0;
-            font-weight: 600;
-        }
-        #estimate-materials-table tfoot th:first-child {
-            border-left: 1px solid #263244;
-            border-radius: 8px 0 0 8px;
-        }
-        #estimate-materials-table tfoot th:last-child {
-            border-right: 1px solid #263244;
-            border-radius: 0 8px 8px 0;
-        }
-        #estimate-materials-table .remove-row {
-            background: rgba(239, 68, 68, .12);
-            border: 1px solid rgba(239, 68, 68, .35);
-            color: #f87171;
-            border-radius: 8px;
-            width: 36px;
-            height: 36px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0;
-        }
-        #estimate-materials-table .remove-row:hover {
-            background: rgba(239, 68, 68, .25);
-            color: #fca5a5;
-        }
-    </style>
 
     <div class="table-responsive">
         <table id="estimate-materials-table">
@@ -254,21 +182,28 @@
             </thead>
             <tbody>
                 @foreach ($materials as $i => $m)
+                    @php
+                        $qtyRaw   = is_array($m) ? ($m['quantity'] ?? 0) : 0;
+                        $costRaw  = is_array($m) ? ($m['unit_cost'] ?? 0) : 0;
+                        $qtyVal   = (float) str_replace(',', '', (string) $qtyRaw);
+                        $costVal  = (float) str_replace(',', '', (string) $costRaw);
+                        $rowTotal = $qtyVal * $costVal;
+                    @endphp
                     <tr>
                         <td><input name="estimate_items[{{ $i }}][material_name]" class="project-input"
                                    placeholder="e.g. Cement"
-                                   value="{{ $m['material_name'] ?? '' }}"></td>
+                                   value="{{ is_array($m) ? ($m['material_name'] ?? '') : '' }}"></td>
                         <td><input name="estimate_items[{{ $i }}][quantity]" type="text" inputmode="decimal"
                                    class="project-input qty amount-input" placeholder="0"
-                                   value="{{ $m['quantity'] ?? '' }}"></td>
+                                   value="{{ $qtyRaw }}"></td>
                         <td><input name="estimate_items[{{ $i }}][unit]" class="project-input"
                                    placeholder="bags"
-                                   value="{{ $m['unit'] ?? '' }}"></td>
+                                   value="{{ is_array($m) ? ($m['unit'] ?? '') : '' }}"></td>
                         <td><input name="estimate_items[{{ $i }}][unit_cost]" type="text" inputmode="decimal"
                                    class="project-input cost amount-input" placeholder="0.00"
-                                   value="{{ $m['unit_cost'] ?? '' }}"></td>
+                                   value="{{ $costRaw }}"></td>
                         <td><input class="project-input row-total" readonly
-                                   value="{{ number_format(($m['quantity'] ?? 0) * ($m['unit_cost'] ?? 0), 2) }}"></td>
+                                   value="{{ number_format($rowTotal, 2) }}"></td>
                         <td><button type="button" class="remove-row" title="Remove">×</button></td>
                     </tr>
                 @endforeach
@@ -288,45 +223,66 @@
     <button type="button" class="project-cancel-btn mt-2" id="add-material-row">
         <i class="bi bi-plus-lg"></i> Add Material
     </button>
-=======
+</div>
+
+{{-- 05 PAYMENT MILESTONES --}}
+<div class="project-form-section">
+    <div class="project-section-heading">
+        <span class="project-section-number">05</span>
+        <div>
             <h6>Payment Milestones</h6>
             <p>Set milestone stages for staged billing (e.g. Foundation 20%, Structure 30%)</p>
         </div>
     </div>
 
-    <div class="d-flex justify-content-end mb-2">
-        <button type="button" class="project-add-btn" onclick="msAddRow(this)">
-            <i class="bi bi-plus-lg"></i> Add Milestone
-        </button>
-    </div>
+    @php
+        $milestones = old('milestones', []);
+        if (empty($milestones) && isset($project) && isset($project->milestones)) {
+            $milestones = $project->milestones->map(fn($m) => [
+                'title'       => $m->title,
+                'percentage'  => $m->percentage,
+                'due_date'    => $m->due_date?->format('Y-m-d'),
+                'description' => $m->description,
+            ])->all();
+        }
+        if (empty($milestones) || !is_array($milestones)) {
+            $milestones = [[
+                'title'       => '',
+                'percentage'  => '',
+                'due_date'    => '',
+                'description' => '',
+            ]];
+        }
+    @endphp
 
-    <div class="ms-items-wrap">
-        <table class="ms-items-table" data-ms-table>
+    <div class="table-responsive">
+        <table id="milestone-table">
             <thead>
                 <tr>
-                    <th style="width:30%">Title</th>
-                    <th style="width:20%">% of Budget</th>
-                    <th style="width:24%">Due Date</th>
-                    <th style="width:20%">Description</th>
-                    <th style="width:6%"></th>
+                    <th style="width:26%">Title</th>
+                    <th style="width:14%">% of Budget</th>
+                    <th style="width:18%">Due Date</th>
+                    <th style="width:34%">Description</th>
+                    <th style="width:44px"></th>
                 </tr>
             </thead>
             <tbody>
-                @if(isset($project) && $project->milestones->count())
-                    @foreach($project->milestones as $i => $m)
-                        <tr>
-                            <td><input type="text" name="milestones[{{ $i }}][title]" class="project-input" value="{{ $m->title }}"></td>
-                            <td><input type="number" step="0.01" min="0" max="100" name="milestones[{{ $i }}][percentage]" class="project-input" value="{{ $m->percentage }}"></td>
-                            <td><input type="date" name="milestones[{{ $i }}][due_date]" class="project-input" value="{{ $m->due_date?->format('Y-m-d') }}"></td>
-                            <td><input type="text" name="milestones[{{ $i }}][description]" class="project-input" value="{{ $m->description }}"></td>
-                            <td><button type="button" class="project-action-btn project-delete-btn" onclick="msRemoveRow(this)"><i class="bi bi-x-lg"></i></button></td>
-                        </tr>
-                    @endforeach
-                @endif
+                @foreach ($milestones as $i => $ms)
+                    <tr>
+                        <td><input name="milestones[{{ $i }}][title]" class="project-input" value="{{ $ms['title'] ?? '' }}" placeholder="e.g. Foundation"></td>
+                        <td><input name="milestones[{{ $i }}][percentage]" type="number" step="0.01" min="0" max="100" class="project-input" value="{{ $ms['percentage'] ?? '' }}" placeholder="20"></td>
+                        <td><input name="milestones[{{ $i }}][due_date]" type="date" class="project-input" value="{{ $ms['due_date'] ?? '' }}"></td>
+                        <td><input name="milestones[{{ $i }}][description]" class="project-input" value="{{ $ms['description'] ?? '' }}" placeholder="Description"></td>
+                        <td><button type="button" class="remove-milestone-row" title="Remove">×</button></td>
+                    </tr>
+                @endforeach
             </tbody>
         </table>
     </div>
->>>>>>> Stashed changes
+
+    <button type="button" class="project-cancel-btn mt-2" id="add-milestone-row">
+        <i class="bi bi-plus-lg"></i> Add Milestone
+    </button>
 </div>
 
 {{-- FOOTER --}}
@@ -344,22 +300,121 @@
     @endif
 </div>
 
+<style>
+    #estimate-materials-table,
+    #milestone-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 4px;
+        background: transparent !important;
+    }
+    #estimate-materials-table thead th,
+    #milestone-table thead th {
+        background: transparent !important;
+        color: #94a3b8;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        border: none !important;
+        padding: 4px 8px 10px;
+    }
+    #estimate-materials-table tbody td,
+    #milestone-table tbody td {
+        background: transparent !important;
+        border: none !important;
+        padding: 4px 4px;
+        vertical-align: middle;
+    }
+    #estimate-materials-table .project-input,
+    #milestone-table .project-input {
+        background: #111827 !important;
+        border: 1px solid #263244 !important;
+        color: #e2e8f0 !important;
+        border-radius: 8px;
+        padding: 8px 12px;
+        width: 100%;
+        font-size: 13px;
+        height: 40px;
+        box-shadow: none !important;
+    }
+    #estimate-materials-table .project-input:focus,
+    #milestone-table .project-input:focus {
+        border-color: #14b8a6 !important;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(20, 184, 166, .18) !important;
+    }
+    #estimate-materials-table .project-input[readonly] {
+        background: #0f172a !important;
+        color: #94a3b8 !important;
+        border-color: #1e293b !important;
+    }
+    #estimate-materials-table tfoot,
+    #estimate-materials-table tfoot tr,
+    #estimate-materials-table tfoot th,
+    #estimate-materials-table tfoot td {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding-top: 10px;
+        padding-bottom: 4px;
+        color: #e2e8f0;
+        font-weight: 600;
+    }
+    #materials-grand-total {
+        background: #111827 !important;
+        border: 1px solid #263244 !important;
+        color: #e2e8f0 !important;
+        border-radius: 8px;
+        height: 40px;
+        padding: 8px 12px;
+        width: 100%;
+        max-width: 140px;
+        text-align: right;
+    }
+    #estimate-materials-table .remove-row,
+    .remove-milestone-row {
+        background: rgba(239, 68, 68, .12);
+        border: 1px solid rgba(239, 68, 68, .35);
+        color: #f87171;
+        border-radius: 8px;
+        width: 36px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+    }
+    #estimate-materials-table .remove-row:hover,
+    .remove-milestone-row:hover {
+        background: rgba(239, 68, 68, .25);
+        color: #fca5a5;
+    }
+    html[data-theme="light"] #estimate-materials-table thead th,
+    html[data-theme="light"] #milestone-table thead th,
+    html[data-theme="light"] #estimate-materials-table tfoot th {
+        color: #000000 !important;
+    }
+    html[data-theme="light"] #estimate-materials-table .project-input,
+    html[data-theme="light"] #milestone-table .project-input,
+    html[data-theme="light"] #materials-grand-total {
+        background: #ffffff !important;
+        border-color: #d1d5db !important;
+        color: #000000 !important;
+    }
+</style>
+
 <script>
 (function () {
-    const tbody = document.querySelector('#estimate-materials-table tbody');
-    if (!tbody) return;
-
-    const addBtn     = document.getElementById('add-material-row');
+    const matBody    = document.querySelector('#estimate-materials-table tbody');
+    const addMatBtn  = document.getElementById('add-material-row');
     const grandTotal = document.getElementById('materials-grand-total');
 
-    // Strip commas/symbols and parse as float
     function parseNum(val) {
         if (!val) return 0;
-        const clean = String(val).replace(/[^0-9.\-]/g, '');
-        return parseFloat(clean) || 0;
+        return parseFloat(String(val).replace(/[^0-9.\-]/g, '')) || 0;
     }
 
-    // Format number with commas and 2 decimals
     function fmtMoney(num) {
         return (Number(num) || 0).toLocaleString('en-US', {
             minimumFractionDigits: 2,
@@ -367,32 +422,23 @@
         });
     }
 
-    // Live comma formatting for any .amount-input (keeps symbols if user types them, or formats plain numbers)
     function formatAmountInput(el) {
-        // Preserve leading non-numeric prefix like "Rs. " or "$ "
         const original = el.value;
         const match = original.match(/^([^0-9\-]*)(.*)$/);
         const prefix = match ? match[1] : '';
         let raw = match ? match[2] : original;
-
         raw = raw.replace(/[^0-9.\-]/g, '');
-        if (raw === '') {
-            el.value = prefix;
-            return;
-        }
-
+        if (raw === '') { el.value = prefix; return; }
         const negative = raw.startsWith('-');
         raw = raw.replace(/-/g, '');
-
         const parts = raw.split('.');
         const intPart = parts[0].replace(/^0+(?=\d)/, '');
         const decPart = parts[1] !== undefined ? '.' + parts[1].slice(0, 2) : '';
-
         const withCommas = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
         el.value = prefix + (negative ? '-' : '') + withCommas + decPart;
     }
 
-    const rowTmpl = (i) => `
+    const matRowTmpl = (i) => `
         <tr>
             <td><input name="estimate_items[${i}][material_name]" class="project-input" placeholder="e.g. Cement"></td>
             <td><input name="estimate_items[${i}][quantity]" type="text" inputmode="decimal" class="project-input qty amount-input" placeholder="0"></td>
@@ -402,46 +448,74 @@
             <td><button type="button" class="remove-row" title="Remove">×</button></td>
         </tr>`;
 
-    let idx = tbody.querySelectorAll('tr').length;
+    let matIdx = matBody ? matBody.querySelectorAll('tr').length : 0;
 
-    function recalc() {
+    function recalcMaterials() {
+        if (!matBody || !grandTotal) return;
         let sum = 0;
-        tbody.querySelectorAll('tr').forEach(tr => {
+        matBody.querySelectorAll('tr').forEach(tr => {
             const q = parseNum(tr.querySelector('.qty')?.value);
             const c = parseNum(tr.querySelector('.cost')?.value);
             const t = q * c;
-            tr.querySelector('.row-total').value = fmtMoney(t);
+            const rt = tr.querySelector('.row-total');
+            if (rt) rt.value = fmtMoney(t);
             sum += t;
         });
         grandTotal.value = fmtMoney(sum);
     }
 
-    addBtn?.addEventListener('click', () => {
-        tbody.insertAdjacentHTML('beforeend', rowTmpl(idx++));
+    addMatBtn?.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (!matBody) return;
+        matBody.insertAdjacentHTML('beforeend', matRowTmpl(matIdx++));
     });
 
-    tbody.addEventListener('input', e => {
+    matBody?.addEventListener('input', e => {
         if (e.target.classList.contains('amount-input')) {
             formatAmountInput(e.target);
         }
         if (e.target.classList.contains('qty') || e.target.classList.contains('cost')) {
-            recalc();
+            recalcMaterials();
         }
     });
 
-    tbody.addEventListener('click', e => {
+    matBody?.addEventListener('click', e => {
         if (e.target.classList.contains('remove-row')) {
             e.target.closest('tr').remove();
-            recalc();
+            recalcMaterials();
         }
     });
 
-    // Also apply formatting to Budget and Estimated Total Amount outside the table
     document.querySelectorAll('.amount-input').forEach(el => {
         if (el.value) formatAmountInput(el);
         el.addEventListener('input', () => formatAmountInput(el));
     });
 
-    recalc();
+    recalcMaterials();
+
+    const msBody   = document.querySelector('#milestone-table tbody');
+    const addMsBtn = document.getElementById('add-milestone-row');
+
+    const msRowTmpl = (i) => `
+        <tr>
+            <td><input name="milestones[${i}][title]" class="project-input" placeholder="e.g. Foundation"></td>
+            <td><input name="milestones[${i}][percentage]" type="number" step="0.01" min="0" max="100" class="project-input" placeholder="20"></td>
+            <td><input name="milestones[${i}][due_date]" type="date" class="project-input"></td>
+            <td><input name="milestones[${i}][description]" class="project-input" placeholder="Description"></td>
+            <td><button type="button" class="remove-milestone-row" title="Remove">×</button></td>
+        </tr>`;
+
+    let msIdx = msBody ? msBody.querySelectorAll('tr').length : 0;
+
+    addMsBtn?.addEventListener('click', function (e) {
+        e.preventDefault();
+        msBody?.insertAdjacentHTML('beforeend', msRowTmpl(msIdx++));
+    });
+
+    msBody?.addEventListener('click', e => {
+        if (e.target.classList.contains('remove-milestone-row')) {
+            e.target.closest('tr').remove();
+        }
+    });
 })();
 </script>
