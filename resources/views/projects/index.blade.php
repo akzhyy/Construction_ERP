@@ -237,5 +237,33 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     @endif
 });
+
+function msAddRow(triggerEl) {
+    const form = triggerEl.closest('form');
+    const tbody = form.querySelector('[data-ms-table] tbody');
+    const i = tbody.children.length;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+        <td><input type="text" name="milestones[${i}][title]" class="project-input" placeholder="e.g. Foundation Complete"></td>
+        <td><input type="number" step="0.01" min="0" max="100" name="milestones[${i}][percentage]" class="project-input" placeholder="20"></td>
+        <td><input type="date" name="milestones[${i}][due_date]" class="project-input"></td>
+        <td><input type="text" name="milestones[${i}][description]" class="project-input"></td>
+        <td><button type="button" class="project-action-btn project-delete-btn" onclick="msRemoveRow(this)"><i class="bi bi-x-lg"></i></button></td>
+    `;
+    tbody.appendChild(tr);
+}
+
+function msRemoveRow(btn) {
+    const tr = btn.closest('tr');
+    const tbody = tr.parentElement;
+    tr.remove();
+    // re-index remaining rows
+    Array.from(tbody.children).forEach((row, idx) => {
+        row.querySelectorAll('input').forEach(inp => {
+            inp.name = inp.name.replace(/milestones\[\d+\]/, `milestones[${idx}]`);
+        });
+    });
+}
 </script>
 @endpush

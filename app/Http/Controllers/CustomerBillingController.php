@@ -4,6 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Client;
 use App\Models\Invoice;
+use App\Models\Project;
+use App\Models\ProjectMilestone;
+use App\Models\User;
+use App\Notifications\PaymentReceivedNotification;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -12,7 +16,7 @@ class CustomerBillingController extends Controller
 {
     public function index()
     {
-        $invoices = Invoice::with('client')
+        $invoices = Invoice::with(['client', 'project'])
             ->when(request('search'), function ($q, $search) {
                 $q->where(function ($w) use ($search) {
                     $w->where('invoice_number', 'like', "%{$search}%")
@@ -31,9 +35,10 @@ class CustomerBillingController extends Controller
             'new'     => Invoice::where('created_at', '>=', now()->subDays(30))->count(),
         ];
 
-        $clients = Client::orderBy('name')->get();
+        $clients  = Client::orderBy('name')->get();
+        $projects = Project::orderBy('name')->get();
 
-        return view('customer-billing.index', compact('invoices', 'stats', 'clients'));
+        return view('customer-billing.index', compact('invoices', 'stats', 'clients', 'projects'));
     }
 
     public function store(Request $request)
@@ -51,15 +56,16 @@ class CustomerBillingController extends Controller
 
     public function show(Invoice $invoice)
     {
-        $invoice->load('client', 'items');
+        $invoice->load('client', 'project', 'items');
         return view('customer-billing.show', compact('invoice'));
     }
 
     public function edit(Invoice $invoice)
     {
         $invoice->load('items');
-        $clients = Client::orderBy('name')->get();
-        return view('customer-billing.edit', compact('invoice', 'clients'));
+        $clients  = Client::orderBy('name')->get();
+        $projects = Project::orderBy('name')->get();
+        return view('customer-billing.edit', compact('invoice', 'clients', 'projects'));
     }
 
     public function update(Request $request, Invoice $invoice)
@@ -84,12 +90,56 @@ class CustomerBillingController extends Controller
 
     public function downloadPdf(Invoice $invoice)
     {
-        $invoice->load('client', 'items');
+        $invoice->load('client', 'project', 'items');
 
         $pdf = Pdf::loadView('customer-billing.pdf', compact('invoice'))
                   ->setPaper('a4', 'portrait');
 
         return $pdf->download($invoice->invoice_number . '.pdf');
+    }
+
+    /**
+     * Record a payment against an invoice (partial or full).
+     */
+    public function markPaid(Request $request, Invoice $invoice)
+    {
+        $balance = (float) $invoice->amount - (float) ($invoice->paid_amount ?? 0);
+
+        $request->validate([
+            'amount' => 'nullable|numeric|min:0.01|max:' . $balance,
+        ]);
+
+        $amount = (float) ($request->amount ?? $balance);
+        if ($amount <= 0) {
+            return back()->with('error', 'Amount must be greater than zero.');
+        }
+
+        $newPaid   = (float) ($invoice->paid_amount ?? 0) + $amount;
+        $newStatus = ($newPaid >= (float) $invoice->amount) ? 'Paid' : 'Pending';
+
+        $invoice->update([
+            'paid_amount' => $newPaid,
+            'status'      => $newStatus,
+        ]);
+
+        // If invoice is linked to a milestone and fully paid → mark milestone Paid
+        if ($newStatus === 'Paid' && $invoice->milestone_id) {
+            $milestone = ProjectMilestone::find($invoice->milestone_id);
+            if ($milestone) {
+                $milestone->update([
+                    'status'  => 'Paid',
+                    'paid_at' => now()->toDateString(),
+                ]);
+            }
+        }
+
+        // Notify admins
+        $admins = User::where('role', 'admin')->orWhereNull('role')->get();
+        foreach ($admins as $admin) {
+            $admin->notify(new PaymentReceivedNotification($invoice, $amount));
+        }
+
+        return back()->with('success', 'Payment recorded. Status: ' . $newStatus);
     }
 
     private function validateInvoice(Request $request, $ignoreId = null): array
@@ -99,6 +149,7 @@ class CustomerBillingController extends Controller
         $request->validate([
             'invoice_number' => "required|string|max:100|{$unique}",
             'client_id'      => 'required|exists:clients,id',
+            'project_id'     => 'nullable|exists:projects,id',
             'invoice_date'   => 'required|date',
             'due_date'       => 'nullable|date',
             'status'         => 'required|in:Paid,Pending,Overdue,Cancelled',
@@ -128,6 +179,7 @@ class CustomerBillingController extends Controller
         return [
             'invoice_number' => $request->invoice_number,
             'client_id'      => $request->client_id,
+            'project_id'     => $request->project_id ?: null,
             'invoice_date'   => $request->invoice_date,
             'due_date'       => $request->due_date,
             'status'         => $request->status,

@@ -115,11 +115,16 @@
     </div>
 </div>
 
+<<<<<<< Updated upstream
 {{-- 03 APPROXIMATE COST --}}
+=======
+{{-- 03 MILESTONES --}}
+>>>>>>> Stashed changes
 <div class="project-form-section">
     <div class="project-section-heading">
         <span class="project-section-number">03</span>
         <div>
+<<<<<<< Updated upstream
             <h6>Approximate Cost</h6>
             <p>Estimated total cost to complete this project</p>
         </div>
@@ -283,6 +288,45 @@
     <button type="button" class="project-cancel-btn mt-2" id="add-material-row">
         <i class="bi bi-plus-lg"></i> Add Material
     </button>
+=======
+            <h6>Payment Milestones</h6>
+            <p>Set milestone stages for staged billing (e.g. Foundation 20%, Structure 30%)</p>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end mb-2">
+        <button type="button" class="project-add-btn" onclick="msAddRow(this)">
+            <i class="bi bi-plus-lg"></i> Add Milestone
+        </button>
+    </div>
+
+    <div class="ms-items-wrap">
+        <table class="ms-items-table" data-ms-table>
+            <thead>
+                <tr>
+                    <th style="width:30%">Title</th>
+                    <th style="width:20%">% of Budget</th>
+                    <th style="width:24%">Due Date</th>
+                    <th style="width:20%">Description</th>
+                    <th style="width:6%"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if(isset($project) && $project->milestones->count())
+                    @foreach($project->milestones as $i => $m)
+                        <tr>
+                            <td><input type="text" name="milestones[{{ $i }}][title]" class="project-input" value="{{ $m->title }}"></td>
+                            <td><input type="number" step="0.01" min="0" max="100" name="milestones[{{ $i }}][percentage]" class="project-input" value="{{ $m->percentage }}"></td>
+                            <td><input type="date" name="milestones[{{ $i }}][due_date]" class="project-input" value="{{ $m->due_date?->format('Y-m-d') }}"></td>
+                            <td><input type="text" name="milestones[{{ $i }}][description]" class="project-input" value="{{ $m->description }}"></td>
+                            <td><button type="button" class="project-action-btn project-delete-btn" onclick="msRemoveRow(this)"><i class="bi bi-x-lg"></i></button></td>
+                        </tr>
+                    @endforeach
+                @endif
+            </tbody>
+        </table>
+    </div>
+>>>>>>> Stashed changes
 </div>
 
 {{-- FOOTER --}}

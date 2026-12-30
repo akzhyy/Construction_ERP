@@ -7,14 +7,27 @@ use Illuminate\Database\Eloquent\Model;
 class Invoice extends Model
 {
     protected $fillable = [
-        'invoice_number','client_id','client_address','invoice_date','due_date',
-        'amount','tax_rate','tax_amount','discount','subtotal','status','notes',
+        'invoice_number',
+        'client_id',
+        'project_id',
+        'milestone_id',
+        'invoice_date',
+        'due_date',
+        'amount',
+        'paid_amount',
+        'tax_rate',
+        'tax_amount',
+        'discount',
+        'subtotal',
+        'status',
+        'notes',
     ];
 
     protected $casts = [
         'invoice_date' => 'date',
         'due_date'     => 'date',
         'amount'       => 'decimal:2',
+        'paid_amount'  => 'decimal:2',
         'tax_rate'     => 'decimal:2',
         'tax_amount'   => 'decimal:2',
         'discount'     => 'decimal:2',
@@ -24,6 +37,16 @@ class Invoice extends Model
     public function client()
     {
         return $this->belongsTo(Client::class);
+    }
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    public function milestone()
+    {
+        return $this->belongsTo(ProjectMilestone::class, 'milestone_id');
     }
 
     public function items()

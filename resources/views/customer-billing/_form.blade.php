@@ -33,19 +33,31 @@
             </select>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-md-6">
+            <label class="billing-label">Project (optional)</label>
+            <select name="project_id" class="billing-input">
+                <option value="">Not linked to a project</option>
+                @foreach (($projects ?? []) as $p)
+                    <option value="{{ $p->id }}" @selected(old('project_id', $inv?->project_id) == $p->id)>
+                        {{ $p->name }}{{ $p->project_code ? ' · '.$p->project_code : '' }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="col-md-6">
             <label class="billing-label">Invoice Date <span>*</span></label>
             <input type="date" name="invoice_date" class="billing-input"
                    value="{{ old('invoice_date', $inv?->invoice_date?->format('Y-m-d') ?? date('Y-m-d')) }}" required>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-md-6">
             <label class="billing-label">Due Date</label>
             <input type="date" name="due_date" class="billing-input"
                    value="{{ old('due_date', $inv?->due_date?->format('Y-m-d')) }}">
         </div>
 
-        <div class="col-md-4">
+        <div class="col-md-6">
             <label class="billing-label">Status</label>
             <select name="status" class="billing-input">
                 @foreach (['Pending','Paid','Overdue','Cancelled'] as $st)

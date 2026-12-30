@@ -15,7 +15,18 @@
         <a href="{{ route('customer-billing.index') }}" class="report-back-link">
             <i class="bi bi-arrow-left"></i> Back to Invoices
         </a>
-        <div style="display:flex; gap:10px;">
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            @if ($invoice->status !== 'Paid')
+                <button type="button"
+                        class="report-edit-button"
+                        style="background:#10b981;"
+                        data-bs-toggle="modal"
+                        data-bs-target="#markPaidModal">
+                    <i class="bi bi-cash-coin"></i> Mark as Paid
+                </button>
+            @endif
+
             <a href="{{ route('customer-billing.pdf', $invoice) }}" class="report-edit-button" style="background:#0ea5e9;">
                 <i class="bi bi-file-earmark-pdf"></i> Download PDF
             </a>
@@ -115,6 +126,8 @@
                     <div class="report-field"><span>Discount</span><strong>₹ {{ number_format($invoice->discount, 2) }}</strong></div>
                     <div class="report-field"><span>Tax ({{ $invoice->tax_rate }}%)</span><strong>₹ {{ number_format($invoice->tax_amount, 2) }}</strong></div>
                     <div class="report-field"><span>Grand Total</span><strong style="color:#0d9488">₹ {{ number_format($invoice->amount, 2) }}</strong></div>
+                    <div class="report-field"><span>Paid Amount</span><strong style="color:#34d399">₹ {{ number_format($invoice->paid_amount ?? 0, 2) }}</strong></div>
+                    <div class="report-field"><span>Balance Due</span><strong style="color:#fbbf24">₹ {{ number_format(($invoice->amount ?? 0) - ($invoice->paid_amount ?? 0), 2) }}</strong></div>
                 </div>
             </section>
 
@@ -138,4 +151,51 @@
         </div>
     </div>
 </div>
+
+{{-- Mark as Paid Modal --}}
+@if ($invoice->status !== 'Paid')
+<div class="modal fade project-modal" id="markPaidModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form method="POST" action="{{ route('customer-billing.mark-paid', $invoice) }}">
+                @csrf
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title"><i class="bi bi-cash-coin"></i> Record Payment</h5>
+                        <p>Mark this invoice as paid</p>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body" style="padding:20px 22px;">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="project-label">Amount Received <span>*</span></label>
+                            <input type="number"
+                                   step="0.01"
+                                   min="0.01"
+                                   max="{{ $invoice->amount - ($invoice->paid_amount ?? 0) }}"
+                                   name="amount"
+                                   class="project-input"
+                                   value="{{ $invoice->amount - ($invoice->paid_amount ?? 0) }}"
+                                   required>
+                            <small style="color:var(--text-muted); display:block; margin-top:6px;">
+                                Balance due: ₹ {{ number_format($invoice->amount - ($invoice->paid_amount ?? 0), 2) }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="project-form-footer">
+                    <button type="button" class="project-cancel-btn" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="project-save-btn" style="background:#10b981;">
+                        <i class="bi bi-check2-circle"></i> Record Payment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endif
+
 @endsection
