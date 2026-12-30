@@ -6,7 +6,7 @@
 
 @section('styles')
     <link rel="stylesheet" href="{{ asset('css/items.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/inventory.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/inventory.css') }}?v={{ time() }}">
 @endsection
 
 @section('content')
@@ -14,40 +14,51 @@
 <div class="inventory-page">
 
     {{-- Dashboard Statistics --}}
-    <div class="items-stats">
+    <div class="inventory-stats">
 
-        <div class="stat-card">
-            <div class="stat-icon"><i class="bi bi-box-seam"></i></div>
+        {{-- Total Active Items --}}
+        <div class="inventory-stat-card">
+            <div class="inventory-stat-icon inventory-icon-teal">
+                 <i class="bi bi-box-seam"></i>
+            </div>
             <div>
                 <span>Total Active Items</span>
-                <h3>{{ $totalItems }}</h3>
+                <h2>{{ $totalItems }}</h2>
             </div>
         </div>
 
-        <div class="stat-card">
-            <div class="stat-icon"><i class="bi bi-buildings"></i></div>
+        {{-- Active Warehouses --}}
+        <div class="inventory-stat-card">
+            <div class="inventory-stat-icon inventory-icon-green">
+                <i class="bi bi-buildings"></i>
+            </div>
             <div>
                 <span>Active Warehouses</span>
-                <h3>{{ $totalWarehouses }}</h3>
+                <h2>{{ $totalWarehouses }}</h2>
             </div>
         </div>
 
-        <div class="stat-card">
-            <div class="stat-icon"><i class="bi bi-exclamation-triangle"></i></div>
+        {{-- Low Stock --}}
+        <div class="inventory-stat-card">
+            <div class="inventory-stat-icon inventory-icon-amber">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
             <div>
                 <span>Low Stock Records</span>
-                <h3>{{ $lowStockItems->count() }}</h3>
+                <h2>{{ $lowStockItems->count() }}</h2>
             </div>
         </div>
 
-        <div class="stat-card">
-            <div class="stat-icon"><i class="bi bi-box"></i></div>
+        {{-- Out of Stock --}}
+        <div class="inventory-stat-card">
+            <div class="inventory-stat-icon inventory-icon-red">
+                <i class="bi bi-box"></i>
+            </div>
             <div>
                 <span>Out of Stock Records</span>
-                <h3>{{ $outOfStockItems->count() }}</h3>
+                <h2>{{ $outOfStockItems->count() }}</h2>
             </div>
         </div>
-
     </div>
 
     {{-- Inventory Table --}}
