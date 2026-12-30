@@ -725,3 +725,138 @@ textarea.project-input {
         width: 100%;
     }
 }
+
+
+/* Light mode overrides for Projects page */
+html[data-theme="light"] .project-stat-card,
+html[data-theme="light"] .project-panel,
+html[data-theme="light"] .project-modal .modal-content {
+    background: #ffffff !important;
+    border-color: #e2e8f0 !important;
+}
+html[data-theme="light"] .project-stat-card h2,
+html[data-theme="light"] .project-panel-header h3,
+html[data-theme="light"] .project-name-cell strong {
+    color: #0f172a !important;
+}
+html[data-theme="light"] .project-table th {
+    background: #f8fafc !important;
+    color: #475569 !important;
+}
+html[data-theme="light"] .project-table td {
+    color: #1e293b !important;
+    border-color: #e2e8f0 !important;
+}
+html[data-theme="light"] .project-search-box,
+html[data-theme="light"] .project-filter {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+/* Keep active sidebar item / primary buttons in dark teal-blue */
+html[data-theme="light"] .project-add-btn,
+html[data-theme="light"] .project-save-btn {
+    background: #0f766e !important;
+    color: #ffffff !important;
+}
+
+
+/* =========================================================
+   CENTER PROJECT MODAL + FIX MILESTONES LAYOUT
+   ========================================================= */
+
+/* Ensure the modal is truly centered horizontally and vertically */
+.modal.project-modal {
+    padding-right: 0 !important;
+}
+
+.modal.project-modal .modal-dialog {
+    margin: 1.75rem auto !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 960px; /* adjust to ~900-1000px so form stays centered */
+    width: calc(100% - 32px);
+}
+
+.modal.project-modal .modal-dialog.modal-xl {
+    max-width: 1040px;
+}
+
+.modal.project-modal .modal-content {
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+/* Prevent inner sections from pushing modal sideways */
+.modal.project-modal .modal-body {
+    overflow-x: hidden;
+    padding: 24px 28px;
+}
+
+.project-form-section {
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* Fix tables inside modal (materials + milestones) */
+.modal.project-modal table {
+    width: 100% !important;
+    table-layout: fixed;
+    margin-bottom: 0;
+}
+
+.modal.project-modal table th,
+.modal.project-modal table td {
+    vertical-align: middle;
+    padding: 6px 6px;
+    word-break: break-word;
+}
+
+/* Payment Milestones clean alignment */
+.project-form-section .milestones-table,
+.project-form-section #milestone-table,
+.project-form-section table.milestone-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+}
+
+/* Footer buttons aligned */
+.project-form-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    padding-top: 20px;
+    margin-top: 16px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+/* =========================================================
+   FIX MODAL FOOTER COLOR TO MATCH MODAL BODY
+   ========================================================= */
+.project-modal .project-form-footer,
+.project-form-footer {
+    background: transparent !important;
+    background-color: transparent !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    margin-top: 20px !important;
+    padding: 18px 0 0 0 !important;
+    box-shadow: none !important;
+}
+
+/* Light mode equivalent */
+html[data-theme="light"] .project-modal .project-form-footer,
+html[data-theme="light"] .project-form-footer {
+    background: transparent !important;
+    background-color: transparent !important;
+    border-top: 1px solid #e5e7eb !important;
+}
+
+#estimate-materials-table tfoot th {
+    background: rgba(17, 24, 39, 0.65) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}

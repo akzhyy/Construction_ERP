@@ -150,10 +150,8 @@
                                     <i class="bi bi-inbox"></i>
                                     <h4>No purchase orders found</h4>
                                     <p>Create a purchase order or change your search filters.</p>
-                                    <button type="button" class="supplier-add-btn"
-                                            data-bs-toggle="modal" data-bs-target="#purchaseOrderModal">
-                                        <i class="bi bi-plus-lg"></i> New Purchase Order
-                                    </button>
+            
+                                    
                                 </div>
                             </td>
                         </tr>

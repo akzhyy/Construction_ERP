@@ -12,7 +12,7 @@
         </div>
     </div>
 
-    {{-- Right: search, notifications, profile --}}
+    {{-- Right: search, notifications, theme toggle, profile --}}
     <div class="header-right">
 
         <div class="header-search d-none d-md-flex">
@@ -47,10 +47,16 @@
             </div>
         </div>
 
-        <button class="icon-btn" aria-label="Messages">
-            <i class="bi bi-chat-dots"></i>
+        {{-- COOL THEME TOGGLE SWITCH --}}
+        <button type="button" id="themeToggle" class="theme-switch" role="switch" aria-checked="false" title="Toggle Light / Dark Theme">
+            <span class="theme-switch-track">
+                <span class="theme-switch-icon sun"><i class="bi bi-sun-fill"></i></span>
+                <span class="theme-switch-icon moon"><i class="bi bi-moon-stars-fill"></i></span>
+                <span class="theme-switch-knob"></span>
+            </span>
         </button>
 
+        {{-- ADMIN / PROFILE DROPDOWN --}}
         <div class="dropdown">
             <button class="profile-btn" data-bs-toggle="dropdown" aria-expanded="false">
                 <span class="profile-meta d-none d-md-block">
