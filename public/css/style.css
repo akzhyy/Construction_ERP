@@ -1869,3 +1869,106 @@ body.auth-body {
         padding: 17px;
     }
 }
+
+/* =========================================
+   Notification Bell Dropdown
+========================================= */
+.notif-dropdown {
+    width: 360px;
+    padding: 0;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 10px 35px rgba(0,0,0,.25);
+}
+
+.notif-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+.notif-header strong { color: var(--text-primary); font-size: 0.92rem; }
+
+.notif-mark-all {
+    background: transparent;
+    border: none;
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.notif-mark-all:hover { text-decoration: underline; }
+
+.notif-list {
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.notif-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 18px;
+    text-decoration: none;
+    border-bottom: 1px solid var(--border-subtle);
+    transition: background 0.15s ease;
+}
+.notif-item:hover { background: var(--bg-hover); }
+.notif-item:last-child { border-bottom: none; }
+
+.notif-item .notif-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 0.9rem;
+    border-radius: 8px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.notif-item .notif-icon.notif-success { background: rgba(16,185,129,.14); color: #34d399; }
+.notif-item .notif-icon.notif-danger  { background: rgba(239,68,68,.14);  color: #f87171; }
+.notif-item .notif-icon.notif-info    { background: rgba(20,184,166,.14); color: #2dd4bf; }
+
+.notif-item .notif-text { flex: 1; min-width: 0; }
+.notif-item .notif-text strong {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--text-primary);
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+.notif-item .notif-text span {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    margin-bottom: 3px;
+}
+.notif-item .notif-text small {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+.notif-empty {
+    padding: 28px 18px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.84rem;
+}
+
+.notif-footer {
+    padding: 12px 18px;
+    text-align: center;
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+}
+.notif-footer a {
+    color: var(--accent);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.notif-footer a:hover { text-decoration: underline; }

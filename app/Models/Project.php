@@ -12,7 +12,7 @@ class Project extends Model
         'project_name',
         'project_code',
         'client_id',
-        'project_manager',
+        'project_manager_id',
         'start_date',
         'end_date',
         'expected_completion_date',
@@ -55,5 +55,25 @@ class Project extends Model
     public function manager()
     {
         return $this->belongsTo(User::class, 'project_manager_id');
+    }
+
+    public function milestones()
+    {
+        return $this->hasMany(ProjectMilestone::class);
+    }
+
+    public function expenses()
+    {
+        return $this->hasMany(Expense::class);
+    }
+
+    public function purchaseOrders()
+    {
+        return $this->hasMany(PurchaseOrder::class);
+    }
+
+    public function invoices()
+    {
+        return $this->hasMany(Invoice::class, 'project_id');
     }
 }

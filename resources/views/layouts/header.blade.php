@@ -20,10 +20,32 @@
             <input type="text" placeholder="Search projects, clients, invoices…">
         </div>
 
-        <button class="icon-btn" aria-label="Notifications">
-            <i class="bi bi-bell"></i>
-            <span class="badge-dot"></span>
-        </button>
+        {{-- NOTIFICATIONS BELL --}}
+        <div class="dropdown">
+            <button class="icon-btn position-relative"
+                    id="notifBell"
+                    type="button"
+                    data-bs-toggle="dropdown"
+                    data-bs-auto-close="outside"
+                    aria-expanded="false"
+                    aria-label="Notifications">
+                <i class="bi bi-bell"></i>
+                <span class="badge-dot" id="notifBellDot" style="display:none;"></span>
+            </button>
+
+            <div class="dropdown-menu dropdown-menu-end dropdown-premium notif-dropdown" id="notifDropdown">
+                <div class="notif-header">
+                    <strong>Notifications</strong>
+                    <button type="button" class="notif-mark-all" onclick="markAllRead()">Mark all read</button>
+                </div>
+                <div class="notif-list" id="notifList">
+                    <div class="notif-empty">Loading…</div>
+                </div>
+                <div class="notif-footer">
+                    <a href="{{ route('notifications.index') }}">View all notifications</a>
+                </div>
+            </div>
+        </div>
 
         <button class="icon-btn" aria-label="Messages">
             <i class="bi bi-chat-dots"></i>
@@ -32,15 +54,20 @@
         <div class="dropdown">
             <button class="profile-btn" data-bs-toggle="dropdown" aria-expanded="false">
                 <span class="profile-meta d-none d-md-block">
-                    <strong>Admin</strong>
+                    <strong>{{ auth()->user()->name ?? 'Admin' }}</strong>
                 </span>
                 <i class="bi bi-chevron-down"></i>
             </button>
             <ul class="dropdown-menu dropdown-menu-end dropdown-premium">
                 <li><a class="dropdown-item" href="#"><i class="bi bi-gear"></i> Settings</a></li>
-                <li><hr class="dropdown-divider"></li>                    <a class="dropdown-item text-danger" href="#">
-                        <i class="bi bi-box-arrow-right"></i> Logout
-                    </a>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="dropdown-item text-danger" style="border:0;background:none;width:100%;text-align:left;">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </button>
+                    </form>
                 </li>
             </ul>
         </div>
@@ -48,3 +75,64 @@
     </div>
 
 </header>
+
+{{-- Notification JS --}}
+@push('scripts')
+<script>
+function refreshNotifications() {
+    fetch("{{ route('notifications.unread') }}", {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(r => r.json())
+    .then(data => {
+        const dot = document.getElementById('notifBellDot');
+        const list = document.getElementById('notifList');
+        if (!list) return;
+
+        dot.style.display = data.count > 0 ? 'block' : 'none';
+
+        if (!data.items.length) {
+            list.innerHTML = '<div class="notif-empty">No new notifications</div>';
+            return;
+        }
+
+        list.innerHTML = data.items.map(n => `
+            <a class="notif-item" href="${n.url}" onclick="markRead('${n.id}')">
+                <div class="notif-icon notif-${n.color}"><i class="bi ${n.icon}"></i></div>
+                <div class="notif-text">
+                    <strong>${n.title}</strong>
+                    <span>${n.message}</span>
+                    <small>${n.time}</small>
+                </div>
+            </a>
+        `).join('');
+    })
+    .catch(err => console.error('Notification fetch error:', err));
+}
+
+function markRead(id) {
+    fetch(`/notifications/${id}/read`, {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    });
+}
+
+function markAllRead() {
+    fetch("{{ route('notifications.mark-all-read') }}", {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    }).then(() => refreshNotifications());
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    refreshNotifications();
+    setInterval(refreshNotifications, 60000);
+});
+</script>
+@endpush

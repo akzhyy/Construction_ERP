@@ -186,8 +186,7 @@
                         </div>
                     @endif
 
-                    @include('customer-billing._form', ['invoice' => null, 'clients' => $clients])
-                </div>
+@include('customer-billing._form', ['invoice' => null, 'clients' => $clients, 'projects' => $projects])                </div>
             </form>
         </div>
     </div>
