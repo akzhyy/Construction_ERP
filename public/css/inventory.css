@@ -11,73 +11,76 @@
 }
 
 /* =========================================
-   INVENTORY DASHBOARD STATS
+   INVENTORY DASHBOARD - STATUS CARDS
 ========================================= */
 
 .inventory-stats {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-    width: 100%;
-    margin-bottom: 20px;
+    gap: 12px;
+    margin-bottom: 18px;
 }
 
-.inventory-stat-card {
+.inventory-stats .stat-card {
     display: flex;
     align-items: center;
-    gap: 14px;
-    min-width: 0;
-    min-height: 85px;
-    padding: 18px 20px;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: 14px;
+    gap: 10px;
+    min-height: 70px;
+    padding: 10px 13px;
+    border-radius: 9px;
 }
 
-.inventory-stat-icon {
-    width: 46px;
-    height: 46px;
-    min-width: 46px;
+/* Card Icons */
+
+.inventory-stats .stat-icon {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 12px;
-    font-size: 20px;
-    flex-shrink: 0;
+    border-radius: 8px;
+    font-size: 16px;
 }
 
-.inventory-icon-teal {
-    color: #2dd4bf;
-    background: rgba(20, 184, 166, 0.14);
-}
+/* Card Text */
 
-.inventory-icon-green {
-    color: #34d399;
-    background: rgba(16, 185, 129, 0.14);
-}
-
-.inventory-icon-amber {
-    color: #fbbf24;
-    background: rgba(245, 158, 11, 0.14);
-}
-
-.inventory-icon-red {
-    color: #f87171;
-    background: rgba(239, 68, 68, 0.14);
-}
-
-.inventory-stat-card span {
+.inventory-stats .stat-card span {
     display: block;
-    color: var(--text-muted);
-    font-size: 0.76rem;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
+    font-size: 10px;
 }
 
-.inventory-stat-card h2 {
-    color: var(--text-primary);
-    font-size: 1.5rem;
-    font-weight: 700;
+.inventory-stats .stat-card h2 {
     margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+/* Situation Colours */
+
+/* Total Active Items - Blue */
+.inventory-stats .stat-card:nth-child(1) .stat-icon {
+    background: rgba(59, 130, 246, 0.13);
+    color: #3b82f6;
+}
+
+/* Active Warehouses - Purple */
+.inventory-stats .stat-card:nth-child(2) .stat-icon {
+    background: rgba(139, 92, 246, 0.13);
+    color: #8b5cf6;
+}
+
+/* Low Stock - Orange */
+.inventory-stats .stat-card:nth-child(3) .stat-icon {
+    background: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+}
+
+/* Out of Stock - Red */
+.inventory-stats .stat-card:nth-child(4) .stat-icon {
+    background: rgba(239, 68, 68, 0.13);
+    color: #ef4444;
 }
 
 /* =========================================
@@ -340,7 +343,6 @@
 ========================================= */
 
 @media (max-width: 992px) {
-
     .inventory-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -351,15 +353,14 @@
 }
 
 @media (max-width: 576px) {
-
     .inventory-stats {
         grid-template-columns: 1fr;
         gap: 9px;
     }
 
-    .inventory-stat-card {
+    .inventory-stats .stat-card {
         min-height: 68px;
-        padding: 14px 16px;
+        padding: 10px 13px;
     }
 
     .inventory-page .items-panel-header {
