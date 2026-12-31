@@ -6,7 +6,7 @@
 
 @section('styles')
     <link rel="stylesheet" href="{{ asset('css/items.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/inventory.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/inventory.css') }}?v={{ time() }}">
 @endsection
 
 @section('content')
@@ -14,7 +14,7 @@
 <div class="inventory-page">
 
     {{-- Dashboard Statistics --}}
-    <div class="items-stats">
+    <div class="inventory-stats">
 
         <div class="stat-card">
             <div class="stat-icon">
@@ -22,7 +22,7 @@
             </div>
             <div>
                 <span>Total Active Items</span>
-                <h3>{{ $totalItems }}</h3>
+                <h2>{{ $totalItems }}</h2>
             </div>
         </div>
 
@@ -32,7 +32,7 @@
             </div>
             <div>
                 <span>Active Warehouses</span>
-                <h3>{{ $totalWarehouses }}</h3>
+                <h2>{{ $totalWarehouses }}</h2>
             </div>
         </div>
 
@@ -42,7 +42,7 @@
             </div>
             <div>
                 <span>Low Stock Records</span>
-                <h3>{{ $lowStockItems->count() }}</h3>
+                <h2>{{ $lowStockItems->count() }}</h2>
             </div>
         </div>
 
@@ -52,10 +52,9 @@
             </div>
             <div>
                 <span>Out of Stock Records</span>
-                <h3>{{ $outOfStockItems->count() }}</h3>
+                <h2>{{ $outOfStockItems->count() }}</h2>
             </div>
         </div>
-
     </div>
 
     {{-- Current Stock Overview --}}

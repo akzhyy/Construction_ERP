@@ -17,8 +17,9 @@ use App\Http\Controllers\StockOutController;
 use App\Http\Controllers\StockLedgerController;
 use App\Http\Controllers\StockTransferController;
 
+
+
 /*
-|--------------------------------------------------------------------------
 | Root Redirect
 |--------------------------------------------------------------------------
 */
@@ -144,3 +145,37 @@ Route::prefix('customer-billing')->name('customer-billing.')->group(function () 
     Route::delete('/{invoice}', [CustomerBillingController::class, 'destroy'])->name('destroy');
     Route::get('/{invoice}/pdf', [CustomerBillingController::class, 'downloadPdf'])->name('pdf');
 });
+
+// Admin-only
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::resource('purchase-orders', PurchaseOrderController::class);
+    Route::prefix('customer-billing')->name('customer-billing.')->group(function () {
+        Route::get('/', [CustomerBillingController::class, 'index'])->name('index');
+        Route::post('/', [CustomerBillingController::class, 'store'])->name('store');
+        Route::get('/{invoice}', [CustomerBillingController::class, 'show'])->name('show');
+        Route::get('/{invoice}/edit', [CustomerBillingController::class, 'edit'])->name('edit');
+        Route::put('/{invoice}', [CustomerBillingController::class, 'update'])->name('update');
+        Route::delete('/{invoice}', [CustomerBillingController::class, 'destroy'])->name('destroy');
+        Route::get('/{invoice}/pdf', [CustomerBillingController::class, 'downloadPdf'])->name('pdf');
+    });
+    Route::prefix('reports')->name('reports.')->group(function () {
+        Route::get('/', [ReportsController::class, 'index'])->name('index');
+        Route::get('/project/{project}', [ReportsController::class, 'projectOverview'])->name('project');
+        Route::get('/project/{project}/pdf', [ReportsController::class, 'projectOverviewPdf'])->name('project.pdf');
+    });
+});
+
+
+Route::post('/projects/{project}/milestones', [MilestoneController::class, 'store'])->name('milestones.store');
+Route::put('/milestones/{milestone}', [MilestoneController::class, 'update'])->name('milestones.update');
+Route::delete('/milestones/{milestone}', [MilestoneController::class, 'destroy'])->name('milestones.destroy');
+Route::post('/milestones/{milestone}/complete', [MilestoneController::class, 'markComplete'])->name('milestones.complete');
+Route::post('/milestones/{milestone}/approve-invoice', [MilestoneController::class, 'approveAndInvoice'])
+     ->middleware('admin')->name('milestones.approve-invoice');
+
+     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+Route::get('/notifications/unread', [NotificationController::class, 'unread'])->name('notifications.unread');
+Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
+Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead'])->name('notifications.mark-all-read');
+Route::post('/{invoice}/mark-paid', [CustomerBillingController::class, 'markPaid'])
+     ->name('mark-paid');

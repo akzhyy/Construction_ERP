@@ -12,11 +12,15 @@ class Project extends Model
         'project_name',
         'project_code',
         'client_id',
-        'project_manager',
+        'project_manager_id',
         'start_date',
         'end_date',
         'expected_completion_date',
         'budget',
+        'budget',
+        'estimated_cost',
+        'estimated_materials',
+        'estimated_notes',
         'status',
         'description',
         'site_location',
@@ -27,6 +31,8 @@ class Project extends Model
         'end_date'                 => 'date',
         'expected_completion_date' => 'date',
         'budget'                   => 'decimal:2',
+        'estimated_cost'           => 'decimal:2',
+        'estimated_materials'      => 'array',
     ];
 
     protected static function booted(): void
@@ -49,5 +55,25 @@ class Project extends Model
     public function manager()
     {
         return $this->belongsTo(User::class, 'project_manager_id');
+    }
+
+    public function milestones()
+    {
+        return $this->hasMany(ProjectMilestone::class);
+    }
+
+    public function expenses()
+    {
+        return $this->hasMany(Expense::class);
+    }
+
+    public function purchaseOrders()
+    {
+        return $this->hasMany(PurchaseOrder::class);
+    }
+
+    public function invoices()
+    {
+        return $this->hasMany(Invoice::class, 'project_id');
     }
 }

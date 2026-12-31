@@ -37,8 +37,7 @@
                 </div>
             @endif
 
-            @include('customer-billing._form', ['invoice' => $invoice, 'clients' => $clients, 'isEdit' => true])
-        </form>
+@include('customer-billing._form', ['invoice' => $invoice, 'clients' => $clients, 'projects' => $projects, 'isEdit' => true])        </form>
     </section>
 </div>
 @endsection

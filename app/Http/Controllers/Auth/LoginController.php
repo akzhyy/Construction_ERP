@@ -22,8 +22,14 @@ class LoginController extends Controller
             //Regenerate the session
             $request->session()->regenerate();
 
-            //Redirect after successful login
-            return redirect()->route('dashboard');
+            // After successful auth
+$user = auth()->user();
+
+if ($user->isAdmin()) {
+    return redirect()->intended(route('dashboard'));
+}
+
+return redirect()->intended(route('projects.index'));
         }
 
         // If login details are incorrect
